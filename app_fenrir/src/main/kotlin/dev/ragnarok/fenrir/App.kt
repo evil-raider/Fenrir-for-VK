@@ -80,6 +80,10 @@ class App : Application() {
         // FENRIR-CI: планируем ежедневное фоновое автоскачивание «Моей музыки» (~5:00).
         FullAudioSyncWorker.schedule()
 
+        // FENRIR-CI: мониторинг подключения Bluetooth-гарнитуры для всплывающего окна запуска.
+        dev.ragnarok.fenrir.media.music.BluetoothAutoPlayPrompt.installActivityTracker(this)
+        dev.ragnarok.fenrir.media.music.BluetoothAudioDeviceMonitor.register(this)
+
         messages
             .observePeerUpdates()
             .flatMapConcat {

@@ -45,6 +45,10 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission
         android:name="android.permission.INSTALL_SHORTCUT"
         tools:ignore="SystemPermissionTypo" />
     <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
@@ -663,6 +667,17 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
+
+        <!-- FENRIR-CI: всплывающий запрос «Запустить проигрывание?» на 4 с при подключении
+             Bluetooth-гарнитуры (A2DP / LE Audio) — без уведомления в шторке. -->
+        <receiver
+            android:name="dev.ragnarok.fenrir.media.music.BluetoothHeadsetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED" />
+                <action android:name="android.bluetooth.action.LE_AUDIO_CONNECTION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
 

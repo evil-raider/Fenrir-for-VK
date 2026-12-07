@@ -1,5 +1,7 @@
 package dev.ragnarok.fenrir.fragment.audio
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
@@ -7,6 +9,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.MenuProvider
 import androidx.core.view.ViewCompat
@@ -14,6 +17,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayoutMediator
 import dev.ragnarok.fenrir.Extra
 import dev.ragnarok.fenrir.R
@@ -31,6 +35,8 @@ import dev.ragnarok.fenrir.place.Place
 import dev.ragnarok.fenrir.place.PlaceFactory.getAudiosTabsSearchPlace
 import dev.ragnarok.fenrir.settings.Settings
 import dev.ragnarok.fenrir.util.AppPerms
+import dev.ragnarok.fenrir.util.AppPerms.requestPermissionsAbs
+import dev.ragnarok.fenrir.util.HelperSimple
 import dev.ragnarok.fenrir.util.Utils.createPageTransform
 import dev.ragnarok.fenrir.view.navigation.AbsNavigationView
 
@@ -38,6 +44,16 @@ class AudiosTabsFragment : BaseFragment(), MenuProvider {
     var accountId = 0L
         private set
     private var ownerId = 0L
+
+    @RequiresApi(Build.VERSION_CODES.S)
+    private val requestBluetoothConnectPermission = requestPermissionsAbs(
+        arrayOf(Manifest.permission.BLUETOOTH_CONNECT)
+    ) {
+        if (!AppPerms.hasOverlayPermission(requireActivity())) {
+            AppPerms.openOverlayPermissionSettings(requireActivity())
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         accountId = requireArguments().getLong(Extra.ACCOUNT_ID)
@@ -96,6 +112,49 @@ class AudiosTabsFragment : BaseFragment(), MenuProvider {
             }
         }.attach()
         AppPerms.ignoreBattery(requireActivity())
+        maybeRequestBluetoothAutoPlayPermissions()
+    }
+
+    private fun maybeRequestBluetoothAutoPlayPermissions() {
+        if (!Settings.get().main().isBluetoothAutoPlayPrompt) {
+            return
+        }
+        val ctx = requireActivity()
+        val needOverlay = !AppPerms.hasOverlayPermission(ctx)
+        val needBt = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            !AppPerms.hasBluetoothConnectPermission(ctx)
+        if (!needOverlay && !needBt) {
+            return
+        }
+        if (!HelperSimple.needHelp(HelperSimple.BLUETOOTH_AUTOPLAY_PERMISSION, 1)) {
+            return
+        }
+        val missing = ArrayList<String>(2)
+        if (needBt) {
+            missing.add(getString(R.string.bluetooth_autoplay_perm_bluetooth))
+        }
+        if (needOverlay) {
+            missing.add(getString(R.string.bluetooth_autoplay_perm_overlay))
+        }
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.bluetooth_autoplay_dialog_title)
+            .setMessage(
+                getString(
+                    R.string.bluetooth_autoplay_dialog_message,
+                    missing.joinToString(", ")
+                )
+            )
+            .setPositiveButton(R.string.bluetooth_autoplay_dialog_grant) { _, _ ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                    !AppPerms.hasBluetoothConnectPermission(ctx)
+                ) {
+                    requestBluetoothConnectPermission.launch()
+                } else if (!AppPerms.hasOverlayPermission(ctx)) {
+                    AppPerms.openOverlayPermissionSettings(ctx)
+                }
+            }
+            .setNegativeButton(R.string.later, null)
+            .show()
     }
 
     internal fun CreateAudiosFragment(option_menu: Int): Fragment {

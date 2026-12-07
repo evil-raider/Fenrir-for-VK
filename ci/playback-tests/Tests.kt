@@ -256,6 +256,83 @@ private fun runTests() {
     }
     check(badOffset)
     assertions += 4
-    println("PASS: $assertions grouped checks; 1000 pass rebuilds, 500 permutation mutations, resume/store/rotation, explicit re-anchor, My Music policy")
+
+    // Bluetooth auto-play prompt policy: 4s countdown, single-shot gate, debounce, disconnect cancel,
+    // and shared permanent queue resolution.
+    check(dev.ragnarok.fenrir.util.BluetoothAutoPlayPolicy.COUNTDOWN_MS == 4_000L)
+    check(dev.ragnarok.fenrir.util.BluetoothAutoPlayPolicy.remainingSecondsCeil(4_000L) == 4)
+    check(dev.ragnarok.fenrir.util.BluetoothAutoPlayPolicy.remainingSecondsCeil(3_001L) == 4)
+    check(dev.ragnarok.fenrir.util.BluetoothAutoPlayPolicy.remainingSecondsCeil(3_000L) == 3)
+    check(dev.ragnarok.fenrir.util.BluetoothAutoPlayPolicy.remainingSecondsCeil(1L) == 1)
+    check(dev.ragnarok.fenrir.util.BluetoothAutoPlayPolicy.remainingSecondsCeil(0L) == 0)
+    check(dev.ragnarok.fenrir.util.BluetoothAutoPlayPolicy.remainingSecondsCeil(-100L) == 0)
+
+    val gate = dev.ragnarok.fenrir.util.BluetoothAutoPlayPolicy.PromptGate(debounceMs = 10_000L)
+    check(gate.tryBegin(1_000L, enabled = false, alreadyPlaying = false, inCall = false) == null)
+    check(gate.tryBegin(1_000L, enabled = true, alreadyPlaying = true, inCall = false) == null)
+    check(gate.tryBegin(1_000L, enabled = true, alreadyPlaying = false, inCall = true) == null)
+    val tok1 = gate.tryBegin(1_000L, enabled = true, alreadyPlaying = false, inCall = false)
+    check(tok1 != null && gate.isActive())
+    check(gate.tryBegin(1_500L, enabled = true, alreadyPlaying = false, inCall = false) == null)
+    check(!gate.finish(tok1 + 99L) && gate.isActive())
+    check(gate.finish(tok1) && !gate.isActive())
+    check(!gate.finish(tok1))
+    // Debounce suppresses duplicate events within 10s, allows after window expires.
+    check(gate.tryBegin(5_000L, enabled = true, alreadyPlaying = false, inCall = false) == null)
+    val tok2 = gate.tryBegin(11_500L, enabled = true, alreadyPlaying = false, inCall = false)
+    check(tok2 != null && tok2 > tok1)
+    // Disconnect cancels active prompt and clears debounce so reconnect triggers right away.
+    check(gate.onDisconnected() == tok2 && !gate.isActive())
+    check(!gate.finish(tok2))
+    val tok3 = gate.tryBegin(12_000L, enabled = true, alreadyPlaying = false, inCall = false)
+    check(tok3 != null && tok3 > tok2)
+    gate.abort(tok3)
+    check(!gate.isActive())
+    check(gate.tryBegin(12_100L, enabled = true, alreadyPlaying = false, inCall = false) != null)
+
+    val myList = listOf(Audio(1, 10), Audio(2, 10), Audio(3, 10))
+    val otherPlaylist = listOf(Audio(99, 20))
+    val myQueueId = dev.ragnarok.fenrir.util.MyMusicPolicy.myAudioQueueId(10)
+    // Resumes permanent My Music queue even when last played queue was another playlist.
+    val planAfterOther = dev.ragnarok.fenrir.util.BluetoothAutoPlayPolicy.resolvePermanentQueueStart(
+        queueId = myQueueId,
+        primaryList = myList,
+        savedQueueId = "playlist_10_5",
+        savedAudios = otherPlaylist,
+        savedIndex = 0,
+        savedPositionMs = 99_000L,
+        sourceShuffleKey = dev.ragnarok.fenrir.util.PersistentShuffle.keyOf(myList[1]),
+        sourcePositionMs = 42_000L,
+        keyOf = dev.ragnarok.fenrir.util.PersistentShuffle::keyOf
+    )
+    check(planAfterOther.audios.size == 3 && planAfterOther.startIndex == 1 && planAfterOther.startPositionMs == 42_000L)
+    // Falls back to saved My Music snapshot when primaryList is empty.
+    val planFromSaved = dev.ragnarok.fenrir.util.BluetoothAutoPlayPolicy.resolvePermanentQueueStart(
+        queueId = myQueueId,
+        primaryList = emptyList(),
+        savedQueueId = myQueueId,
+        savedAudios = myList,
+        savedIndex = 2,
+        savedPositionMs = 15_000L,
+        sourceShuffleKey = null,
+        sourcePositionMs = null,
+        keyOf = dev.ragnarok.fenrir.util.PersistentShuffle::keyOf
+    )
+    check(planFromSaved.audios.size == 3 && planFromSaved.startIndex == 2 && planFromSaved.startPositionMs == 15_000L)
+    // Missing track resets cleanly to index 0, pos 0.
+    val planMissing = dev.ragnarok.fenrir.util.BluetoothAutoPlayPolicy.resolvePermanentQueueStart(
+        queueId = myQueueId,
+        primaryList = myList,
+        savedQueueId = null,
+        savedAudios = null,
+        savedIndex = 0,
+        savedPositionMs = 0L,
+        sourceShuffleKey = "10_999",
+        sourcePositionMs = 30_000L,
+        keyOf = dev.ragnarok.fenrir.util.PersistentShuffle::keyOf
+    )
+    check(planMissing.startIndex == 0 && planMissing.startPositionMs == 0L)
+    assertions += 24
+    println("PASS: $assertions grouped checks; 1000 pass rebuilds, 500 permutation mutations, resume/store/rotation, explicit re-anchor, My Music policy, Bluetooth auto-play policy")
     kotlin.system.exitProcess(0) // Production stores deliberately use process-lived executors.
 }

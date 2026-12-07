@@ -14,6 +14,7 @@ object HelperSimple {
     const val MONITOR_CHANGES = "monitor_changes"
     const val NOTIFICATION_PERMISSION = "notification_permission"
     const val BATTERY_OPTIMIZATION = "battery_optimization"
+    const val BLUETOOTH_AUTOPLAY_PERMISSION = "bluetooth_autoplay_permission"
     fun needHelp(key: String, count: Int): Boolean {
         val app = Includes.provideApplicationContext()
         val ret = PreferenceScreen.getPreferences(app).getInt(key, 0)

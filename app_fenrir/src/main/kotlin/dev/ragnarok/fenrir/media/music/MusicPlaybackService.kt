@@ -18,6 +18,7 @@ import android.util.Log
 import androidx.annotation.OptIn
 import androidx.camera.camera2.adapter.future
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.graphics.scale
 import androidx.core.net.toUri
@@ -254,6 +255,7 @@ class MusicPlaybackService : MediaSessionService() {
     override fun onCreate() {
         if (Constants.IS_DEBUG) Logger.d(TAG, "Creating service")
         super.onCreate()
+        liveServiceRef = WeakReference(this)
 
         musicPlayer = MusicPlayer(this)
         mediaSession =
@@ -471,6 +473,9 @@ class MusicPlaybackService : MediaSessionService() {
             "lifecycleMs" to Settings.get().main().musicLifecycle)
         shutdownDelayedDisposable.cancel()
         saveResumeState()
+        if (liveServiceRef?.get() === this) {
+            liveServiceRef = null
+        }
         mediaSession.release()
         musicPlayer.release()
         super.onDestroy()
@@ -2201,6 +2206,19 @@ class MusicPlaybackService : MediaSessionService() {
             return q
         }
 
+        @Volatile
+        private var liveServiceRef: WeakReference<MusicPlaybackService>? = null
+
+        val isActivelyPlaying: Boolean
+            get() = liveServiceRef?.get()?.let {
+                it.musicPlayer.isPlaying || it.musicPlayer.exoplayer.isPlaying
+            } == true
+
+        fun isLiveQueueActive(queueId: String): Boolean =
+            liveServiceRef?.get()?.let {
+                it.currentQueueId == queueId && it.musicPlayer.exoplayer.mediaItemCount > 0
+            } == true
+
         fun startForPlayList(
             context: Context,
             audios: ArrayList<Audio>,
@@ -2223,7 +2241,27 @@ class MusicPlaybackService : MediaSessionService() {
             if (resumeIfSame) {
                 intent.putExtra(EXTRA_RESUME_IF_SAME, true)
             }
-            context.startService(intent)
+            try {
+                context.startService(intent)
+            } catch (_: IllegalStateException) {
+                try {
+                    ContextCompat.startForegroundService(context, intent)
+                } catch (e: Throwable) {
+                    PlaybackTrace.event(
+                        context.applicationContext,
+                        "start_playlist_failed",
+                        "error" to e.javaClass.simpleName
+                    )
+                    Logger.e(TAG, "startForPlayList foreground failed: ${e.message}")
+                }
+            } catch (e: SecurityException) {
+                PlaybackTrace.event(
+                    context.applicationContext,
+                    "start_playlist_failed",
+                    "error" to e.javaClass.simpleName
+                )
+                Logger.e(TAG, "startForPlayList security failed: ${e.message}")
+            }
         }
 
         // FENRIR-CI: просит сервис дозаписать офлайн-треки в уже играющую очередь.

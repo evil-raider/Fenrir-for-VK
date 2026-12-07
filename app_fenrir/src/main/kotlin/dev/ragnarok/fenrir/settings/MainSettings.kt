@@ -654,6 +654,9 @@ internal class MainSettings(context: Context) : IMainSettings {
     override val localAudioFolderA: String?
         get() = getPreferences(app).getString("local_audio_folder_a", null)
 
+    override val isBluetoothAutoPlayPrompt: Boolean
+        get() = getPreferences(app).getBoolean("bluetooth_autoplay_prompt", true)
+
     override val photoDir: String
         get() {
             var ret = getPreferences(app).getString("photo_dir", null)

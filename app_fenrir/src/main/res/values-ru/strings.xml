@@ -1745,4 +1745,18 @@
     <string name="share_playback_debug">Отправить диагностику плеера</string>
     <string name="playback_debug_export_failed">Не удалось экспортировать диагностику плеера</string>
     <string name="resume_queue">Продолжить очередь с места остановки</string>
+    <string name="bluetooth_autoplay_prompt_title">Запустить проигрывание?</string>
+    <string name="bluetooth_autoplay_prompt_countdown">Автозапуск через %1$d с</string>
+    <string name="bluetooth_autoplay_prompt_countdown_device">%1$s • запуск через %2$d с</string>
+    <string name="bluetooth_autoplay_prompt_yes_countdown">%1$s (%2$d)</string>
+    <string name="bluetooth_autoplay_setting_title">Запуск при подключении Bluetooth</string>
+    <string name="bluetooth_autoplay_setting_summary">Всплывающее окно «Запустить проигрывание?» на 4 с (без уведомления в шторке)</string>
+    <string name="bluetooth_autoplay_permissions_title">Разрешения для всплывающего окна</string>
+    <string name="bluetooth_autoplay_permissions_granted">Все разрешения выданы</string>
+    <string name="bluetooth_autoplay_permissions_missing">Требуется выдать: %1$s</string>
+    <string name="bluetooth_autoplay_perm_overlay">поверх других окон</string>
+    <string name="bluetooth_autoplay_perm_bluetooth">Bluetooth</string>
+    <string name="bluetooth_autoplay_dialog_title">Всплывающее окно для Bluetooth</string>
+    <string name="bluetooth_autoplay_dialog_message">Чтобы при подключении Bluetooth-гарнитуры поверх экрана появлялось окно «Запустить проигрывание?» (без уведомления в шторке), нужны разрешения: %1$s.</string>
+    <string name="bluetooth_autoplay_dialog_grant">Выдать</string>
 </resources>

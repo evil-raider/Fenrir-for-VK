@@ -206,6 +206,58 @@ class PreferencesFragment : AbsPreferencesFragment(), PreferencesAdapter.OnScree
     ) {
         createCustomToast(requireActivity(), view)?.showToast(R.string.permission_all_granted_text)
     }
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.S)
+    private val requestBluetoothConnectPermission = requestPermissionsAbs(
+        arrayOf(Manifest.permission.BLUETOOTH_CONNECT)
+    ) {
+        refreshBluetoothAutoPlayPermissionSummary()
+        if (!AppPerms.hasOverlayPermission(requireActivity())) {
+            AppPerms.openOverlayPermissionSettings(requireActivity())
+        }
+    }
+
+    private fun bluetoothAutoPlayPermissionsSummary(): String {
+        val ctx = requireActivity()
+        val missing = ArrayList<String>(2)
+        if (!AppPerms.hasOverlayPermission(ctx)) {
+            missing.add(getString(R.string.bluetooth_autoplay_perm_overlay))
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !AppPerms.hasBluetoothConnectPermission(ctx)) {
+            missing.add(getString(R.string.bluetooth_autoplay_perm_bluetooth))
+        }
+        return if (missing.isEmpty()) {
+            getString(R.string.bluetooth_autoplay_permissions_granted)
+        } else {
+            getString(R.string.bluetooth_autoplay_permissions_missing, missing.joinToString(", "))
+        }
+    }
+
+    private fun refreshBluetoothAutoPlayPermissionSummary() {
+        if (!isAdded) {
+            return
+        }
+        val text = bluetoothAutoPlayPermissionsSummary()
+        preferencesAdapter?.applyToPreference("bluetooth_autoplay_permissions") { p ->
+            p.summary = text
+            p.requestRebind()
+        }
+    }
+
+    private fun requestMissingBluetoothAutoPlayPermissions(showGrantedToast: Boolean = false) {
+        val ctx = requireActivity()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !AppPerms.hasBluetoothConnectPermission(ctx)) {
+            requestBluetoothConnectPermission.launch()
+            return
+        }
+        if (!AppPerms.hasOverlayPermission(ctx)) {
+            AppPerms.openOverlayPermissionSettings(ctx)
+            return
+        }
+        refreshBluetoothAutoPlayPermissionSummary()
+        if (showGrantedToast) {
+            createCustomToast(ctx, view)?.showToast(R.string.bluetooth_autoplay_permissions_granted)
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -1529,6 +1581,27 @@ class PreferencesFragment : AbsPreferencesFragment(), PreferencesAdapter.OnScree
                 titleRes = R.string.lifecycle_music_service
             }
 
+            switch("bluetooth_autoplay_prompt") {
+                defaultValue = true
+                titleRes = R.string.bluetooth_autoplay_setting_title
+                summaryRes = R.string.bluetooth_autoplay_setting_summary
+                onCheckedChange { checked ->
+                    if (checked) {
+                        requestMissingBluetoothAutoPlayPermissions()
+                    }
+                }
+            }
+
+            pref("bluetooth_autoplay_permissions") {
+                titleRes = R.string.bluetooth_autoplay_permissions_title
+                summary = bluetoothAutoPlayPermissionsSummary()
+                dependency = "bluetooth_autoplay_prompt"
+                onClick {
+                    requestMissingBluetoothAutoPlayPermissions(showGrantedToast = true)
+                    true
+                }
+            }
+
             singleChoice(
                 "ffmpeg_audio_codecs",
                 selItems(R.array.array_ffmpeg_names, R.array.array_ffmpeg_items),
@@ -2478,6 +2551,7 @@ class PreferencesFragment : AbsPreferencesFragment(), PreferencesAdapter.OnScree
 
     override fun onResume() {
         super.onResume()
+        refreshBluetoothAutoPlayPermissionSummary()
         Settings.get().ui().notifyPlaceResumed(Place.PREFERENCES)
         val actionBar = ActivityUtils.supportToolbarFor(this)
         if (actionBar != null) {

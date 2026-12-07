@@ -490,36 +490,20 @@ class AudiosPresenter(
                 val saved = PlaybackResumeStore.loadSnapshot(appContext)
                 emit(Pair(src, saved))
             }.fromIOToMain({ (src, saved) ->
-                val targetKey = src?.shuffleKey
-                    ?: if (saved?.queueId == queueId) {
-                        saved.audios.getOrNull(saved.index)?.let(PersistentShuffle::keyOf)
-                    } else {
-                        null
-                    }
-                val targetPosMs = src?.positionMs
-                    ?: if (saved?.queueId == queueId) saved.positionMs else 0L
-                val savedQueueForMyAudio =
-                    if (saved?.queueId == queueId && saved.audios.isNotEmpty()) {
-                        saved.audios
-                    } else {
-                        null
-                    }
-                val targetList: ArrayList<Audio> = when {
-                    audios.isNotEmpty() && (targetKey == null ||
-                        audios.any { PersistentShuffle.keyOf(it) == targetKey } ||
-                        savedQueueForMyAudio == null ||
-                        savedQueueForMyAudio.none { PersistentShuffle.keyOf(it) == targetKey }) ->
-                        ArrayList(audios)
-                    savedQueueForMyAudio != null -> ArrayList(savedQueueForMyAudio)
-                    else -> ArrayList()
-                }
-                val foundIndex = if (targetKey != null && targetList.isNotEmpty()) {
-                    targetList.indexOfFirst { PersistentShuffle.keyOf(it) == targetKey }
-                } else {
-                    -1
-                }
-                val startIndex = if (foundIndex >= 0) foundIndex else 0
-                val startPosMs = if (foundIndex >= 0) targetPosMs.coerceAtLeast(0L) else 0L
+                val plan = dev.ragnarok.fenrir.util.BluetoothAutoPlayPolicy.resolvePermanentQueueStart(
+                    queueId = queueId,
+                    primaryList = audios,
+                    savedQueueId = saved?.queueId,
+                    savedAudios = saved?.audios,
+                    savedIndex = saved?.index ?: 0,
+                    savedPositionMs = saved?.positionMs ?: 0L,
+                    sourceShuffleKey = src?.shuffleKey,
+                    sourcePositionMs = src?.positionMs,
+                    keyOf = PersistentShuffle::keyOf
+                )
+                val targetList = ArrayList(plan.audios)
+                val startIndex = plan.startIndex
+                val startPosMs = plan.startPositionMs
                 if (targetList.isEmpty() &&
                     !MusicPlaybackController.isInitialized &&
                     !MusicPlaybackController.isPreparing
