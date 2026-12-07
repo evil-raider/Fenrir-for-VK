@@ -177,14 +177,22 @@ private fun runTests() {
         putBoolean("has_queue", true); putString("queue_id", "legacy_queue")
     }
     check(load(legacyCtx)!!.let { it.audios[0].id == 42 && it.queueId == "legacy_queue" })
-    // REAL logger + export: valid JSONL, bounded rotation, privacy (no raw local path).
+    // REAL logger + export: valid JSONL, daily files, intra-day bounded rotation, 14-day retention, manual clear.
     repeat(9000) { PlaybackTrace.event(resume, "rotation_test", "padding" to "x".repeat(2000)) }
     val exported = CountDownLatch(1)
     var zip: File? = null
     PlaybackTrace.export(resume) { zip = it; exported.countDown() }
     check(exported.await(30, TimeUnit.SECONDS))
+    val today = java.time.LocalDate.now()
     ZipFile(zip!!).use { archive ->
         check(archive.size() == 4)
+        val names = archive.entries().asSequence().map { it.name }.toList()
+        check(names == listOf(
+            "playback-$today.3.jsonl",
+            "playback-$today.2.jsonl",
+            "playback-$today.1.jsonl",
+            "playback-$today.jsonl"
+        ))
         archive.entries().asSequence().forEach { entry ->
             check(entry.size <= 4L * 1024 * 1024)
             archive.getInputStream(entry).bufferedReader().useLines { lines ->
@@ -192,7 +200,43 @@ private fun runTests() {
             }
         }
     }
-    assertions += 9
+    // 14-day retention & chronological ordering across days + legacy files.
+    val traceDir = PlaybackTrace.directory(resume)
+    val oldDay = today.minusDays(PlaybackTrace.RETENTION_DAYS)
+    val recentDay = today.minusDays(PlaybackTrace.RETENTION_DAYS - 1)
+    val oldDated = File(traceDir, "playback-$oldDay.jsonl").apply { writeText("{\"schema\":1}\n") }
+    val oldSegment = File(traceDir, "playback-$oldDay.1.jsonl").apply { writeText("{\"schema\":1}\n") }
+    val recentDated = File(traceDir, "playback-$recentDay.jsonl").apply { writeText("{\"schema\":1}\n") }
+    val oldLegacy = File(traceDir, "playback-3.jsonl").apply {
+        writeText("{\"schema\":1}\n")
+        setLastModified(System.currentTimeMillis() - (PlaybackTrace.RETENTION_DAYS + 1) * 86_400_000L)
+    }
+    val freshLegacy = File(traceDir, "playback-0.jsonl").apply { writeText("{\"schema\":1}\n") }
+    PlaybackTrace.pruneExpired(traceDir, today, System.currentTimeMillis())
+    check(!oldDated.exists() && !oldSegment.exists() && !oldLegacy.exists())
+    check(recentDated.exists() && freshLegacy.exists())
+    val orderedNames = PlaybackTrace.listOrderedFiles(traceDir).map { it.name }
+    check(orderedNames.first() == freshLegacy.name)
+    check(orderedNames[1] == recentDated.name)
+    check(orderedNames.last() == "playback-$today.jsonl")
+    // Manual clear deletes all trace files and cached zip and re-arms process_start.
+    val cleared = CountDownLatch(1)
+    var clearOk = false
+    PlaybackTrace.clear(resume) { clearOk = it; cleared.countDown() }
+    check(cleared.await(30, TimeUnit.SECONDS) && clearOk)
+    check((traceDir.listFiles()?.size ?: 0) == 0 && !zip!!.exists())
+    PlaybackTrace.event(resume, "after_clear")
+    val exportedAfterClear = CountDownLatch(1)
+    var zip2: File? = null
+    PlaybackTrace.export(resume) { zip2 = it; exportedAfterClear.countDown() }
+    check(exportedAfterClear.await(30, TimeUnit.SECONDS))
+    ZipFile(zip2!!).use { archive ->
+        check(archive.size() == 1)
+        val lines = archive.getInputStream(archive.entries().nextElement()).bufferedReader().readLines()
+        check(lines.any { org.json.JSONObject(it).getString("event") == "process_start" })
+        check(lines.any { org.json.JSONObject(it).getString("event") == "after_clear" })
+    }
+    assertions += 16
     // Explicit tap on a history row (field log 2026-10-30): the old order continued through
     // history; re-anchoring on the tapped track leaves only unplayed tracks after it.
     val tap = "explicit_tap"
@@ -333,6 +377,41 @@ private fun runTests() {
     )
     check(planMissing.startIndex == 0 && planMissing.startPositionMs == 0L)
     assertions += 24
-    println("PASS: $assertions grouped checks; 1000 pass rebuilds, 500 permutation mutations, resume/store/rotation, explicit re-anchor, My Music policy, Bluetooth auto-play policy")
+
+    // CrossfadePolicy: next-track preloading window, trigger window, short/repeat-one guards, equal-power gains.
+    check(dev.ragnarok.fenrir.util.CrossfadePolicy.sanitizeDurationMs(-500L) == 0L)
+    check(dev.ragnarok.fenrir.util.CrossfadePolicy.sanitizeDurationMs(3_000L) == 3_000L)
+    check(dev.ragnarok.fenrir.util.CrossfadePolicy.sanitizeDurationMs(50_000L) == 10_000L)
+    check(!dev.ragnarok.fenrir.util.CrossfadePolicy.isTrackEligible(0L, 180_000L))
+    check(!dev.ragnarok.fenrir.util.CrossfadePolicy.isTrackEligible(3_000L, 7_500L))
+    check(dev.ragnarok.fenrir.util.CrossfadePolicy.isTrackEligible(3_000L, 180_000L))
+    check(dev.ragnarok.fenrir.util.CrossfadePolicy.shouldPreloadNext(
+        isPlaying = true, crossfadeMs = 3_000L, repeatMode = 0,
+        positionMs = 165_000L, durationMs = 180_000L, currentIndex = 1, nextIndex = 5
+    ))
+    check(!dev.ragnarok.fenrir.util.CrossfadePolicy.shouldPreloadNext(
+        isPlaying = true, crossfadeMs = 3_000L, repeatMode = 0,
+        positionMs = 150_000L, durationMs = 180_000L, currentIndex = 1, nextIndex = 5
+    ))
+    check(!dev.ragnarok.fenrir.util.CrossfadePolicy.shouldPreloadNext(
+        isPlaying = true, crossfadeMs = 3_000L, repeatMode = 1,
+        positionMs = 170_000L, durationMs = 180_000L, currentIndex = 1, nextIndex = 5
+    ))
+    check(!dev.ragnarok.fenrir.util.CrossfadePolicy.shouldTriggerCrossfade(
+        isPlaying = true, crossfadeMs = 3_000L, repeatMode = 0,
+        positionMs = 177_000L, durationMs = 180_000L, currentIndex = 1, nextIndex = 5, nextReady = false
+    ))
+    check(dev.ragnarok.fenrir.util.CrossfadePolicy.shouldTriggerCrossfade(
+        isPlaying = true, crossfadeMs = 3_000L, repeatMode = 0,
+        positionMs = 177_000L, durationMs = 180_000L, currentIndex = 1, nextIndex = 5, nextReady = true
+    ))
+    val g0 = dev.ragnarok.fenrir.util.CrossfadePolicy.equalPowerGains(0f)
+    val gMid = dev.ragnarok.fenrir.util.CrossfadePolicy.equalPowerGains(0.5f)
+    val g1 = dev.ragnarok.fenrir.util.CrossfadePolicy.equalPowerGains(1f)
+    check(g0.first > 0.999f && g0.second < 0.001f)
+    check(kotlin.math.abs(gMid.first * gMid.first + gMid.second * gMid.second - 1f) < 0.001f)
+    check(g1.first < 0.001f && g1.second > 0.999f)
+    assertions += 14
+    println("PASS: $assertions grouped checks; 1000 pass rebuilds, 500 permutation mutations, resume/store/rotation, explicit re-anchor, My Music policy, Bluetooth auto-play policy, crossfade policy")
     kotlin.system.exitProcess(0) // Production stores deliberately use process-lived executors.
 }

@@ -106,6 +106,22 @@
         <item>-1</item>
     </string-array>
 
+    <string-array name="array_crossfade_names">
+        <item>Off</item>
+        <item>1.5 sec</item>
+        <item>3 sec</item>
+        <item>5 sec</item>
+        <item>8 sec</item>
+    </string-array>
+
+    <string-array name="array_crossfade_items" translatable="false">
+        <item>0</item>
+        <item>1500</item>
+        <item>3000</item>
+        <item>5000</item>
+        <item>8000</item>
+    </string-array>
+
     <string-array name="array_ffmpeg_names">
         <item>Off</item>
         <item>Enabled</item>
@@ -2014,4 +2030,8 @@
     <string name="bluetooth_autoplay_dialog_title">Bluetooth playback popup</string>
     <string name="bluetooth_autoplay_dialog_message">To show the floating "Start playback?" popup when a Bluetooth headset connects (without a shade notification), grant: %1$s.</string>
     <string name="bluetooth_autoplay_dialog_grant">Grant</string>
+    <string name="clear_playback_debug">Clear player diagnostics</string>
+    <string name="playback_debug_cleared">Player diagnostics cleared</string>
+    <string name="audio_crossfade_title">Crossfade between tracks</string>
+    <string name="audio_crossfade_summary">Preload next track and overlap at track transitions</string>
 </resources>

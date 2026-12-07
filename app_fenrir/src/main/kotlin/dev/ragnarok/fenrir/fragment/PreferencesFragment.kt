@@ -1581,6 +1581,16 @@ class PreferencesFragment : AbsPreferencesFragment(), PreferencesAdapter.OnScree
                 titleRes = R.string.lifecycle_music_service
             }
 
+            singleChoice(
+                "audio_crossfade_ms",
+                selItems(R.array.array_crossfade_names, R.array.array_crossfade_items),
+                parentFragmentManager
+            ) {
+                initialSelection = dev.ragnarok.fenrir.util.CrossfadePolicy.DEFAULT_CROSSFADE_MS.toString()
+                titleRes = R.string.audio_crossfade_title
+                summaryRes = R.string.audio_crossfade_summary
+            }
+
             switch("bluetooth_autoplay_prompt") {
                 defaultValue = true
                 titleRes = R.string.bluetooth_autoplay_setting_title

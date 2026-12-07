@@ -152,6 +152,14 @@ class LogsFragment : BaseMvpFragment<LogsPresenter, ILogsView>(), ILogsView,
             }
             return true
         }
+        if (menuItem.itemId == R.id.clear_playback_debug) {
+            PlaybackTrace.clear(requireContext()) { ok ->
+                if (isAdded && ok) {
+                    customToast?.showToast(R.string.playback_debug_cleared)
+                }
+            }
+            return true
+        }
         if (menuItem.itemId == R.id.delete_menu) {
             presenter?.fireClear()
             return true

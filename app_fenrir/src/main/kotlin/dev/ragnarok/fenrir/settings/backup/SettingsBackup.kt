@@ -102,6 +102,7 @@ class SettingsBackup {
         var auto_download_music_charging_only: Boolean? = null
         var local_audio_folder_a: String? = null
         var bluetooth_autoplay_prompt: Boolean? = null
+        var audio_crossfade_ms: String? = null
         var disable_history: Boolean? = null
         var show_wall_cover: Boolean? = null
         var custom_chat_color: Int? = null

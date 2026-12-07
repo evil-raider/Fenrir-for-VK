@@ -657,6 +657,15 @@ internal class MainSettings(context: Context) : IMainSettings {
     override val isBluetoothAutoPlayPrompt: Boolean
         get() = getPreferences(app).getBoolean("bluetooth_autoplay_prompt", true)
 
+    override val audioCrossfadeMs: Long
+        get() {
+            val raw = getPreferences(app).getString(
+                "audio_crossfade_ms",
+                dev.ragnarok.fenrir.util.CrossfadePolicy.DEFAULT_CROSSFADE_MS.toString()
+            )?.toLongOrNull() ?: dev.ragnarok.fenrir.util.CrossfadePolicy.DEFAULT_CROSSFADE_MS
+            return dev.ragnarok.fenrir.util.CrossfadePolicy.sanitizeDurationMs(raw)
+        }
+
     override val photoDir: String
         get() {
             var ret = getPreferences(app).getString("photo_dir", null)

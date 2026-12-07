@@ -176,6 +176,7 @@ interface ISettings {
         val isUse_internal_downloader: Boolean
         val localAudioFolderA: String?
         val isBluetoothAutoPlayPrompt: Boolean
+        val audioCrossfadeMs: Long
         val isEnable_last_read: Boolean
         val isNot_read_show: Boolean
         val isHeaders_in_dialog: Boolean

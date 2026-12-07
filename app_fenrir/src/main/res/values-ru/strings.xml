@@ -37,6 +37,14 @@
         <item>Бесконечно</item>
     </string-array>
 
+    <string-array name="array_crossfade_names">
+        <item>Выкл</item>
+        <item>1,5 сек.</item>
+        <item>3 сек.</item>
+        <item>5 сек.</item>
+        <item>8 сек.</item>
+    </string-array>
+
     <string-array name="array_ffmpeg_names">
         <item>Выкл</item>
         <item>Включен</item>
@@ -1759,4 +1767,8 @@
     <string name="bluetooth_autoplay_dialog_title">Всплывающее окно для Bluetooth</string>
     <string name="bluetooth_autoplay_dialog_message">Чтобы при подключении Bluetooth-гарнитуры поверх экрана появлялось окно «Запустить проигрывание?» (без уведомления в шторке), нужны разрешения: %1$s.</string>
     <string name="bluetooth_autoplay_dialog_grant">Выдать</string>
+    <string name="clear_playback_debug">Очистить диагностику плеера</string>
+    <string name="playback_debug_cleared">Диагностика плеера очищена</string>
+    <string name="audio_crossfade_title">Плавный переход между треками</string>
+    <string name="audio_crossfade_summary">Предзагрузка следующего трека и наложение в конце текущего</string>
 </resources>

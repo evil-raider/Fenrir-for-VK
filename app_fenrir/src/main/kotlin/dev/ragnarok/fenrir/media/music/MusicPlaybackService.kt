@@ -14,6 +14,7 @@ import android.os.Bundle
 import android.os.IBinder
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.camera.camera2.adapter.future
@@ -36,6 +37,7 @@ import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.ResolvingDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_OFF
 import androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON
@@ -81,6 +83,7 @@ import dev.ragnarok.fenrir.nonNullNoEmpty
 import dev.ragnarok.fenrir.orZero
 import dev.ragnarok.fenrir.picasso.PicassoInstance
 import dev.ragnarok.fenrir.settings.Settings
+import dev.ragnarok.fenrir.util.CrossfadePolicy
 import dev.ragnarok.fenrir.util.DownloadWorkUtils.GetLocalTrackLink
 import dev.ragnarok.fenrir.util.DownloadWorkUtils.TrackIsDownloaded
 import dev.ragnarok.fenrir.util.Logger
@@ -604,6 +607,13 @@ class MusicPlaybackService : MediaSessionService() {
         )
     }
 
+    internal fun switchMediaSessionPlayer(player: Player) {
+        if (mediaSession.player !== player) {
+            mediaSession.setPlayer(player)
+            refreshMediaButtonCustomLayout()
+        }
+    }
+
     internal val audioSessionId: Int
         get() {
             synchronized(this) { return musicPlayer.lastAudioSessionId }
@@ -731,8 +741,13 @@ class MusicPlaybackService : MediaSessionService() {
 
     internal class MusicPlayer(service: MusicPlaybackService) {
         val mService: WeakReference<MusicPlaybackService> = WeakReference(service)
-        val exoplayer: ExoPlayer = ExoPlayer.Builder(
-            service, DefaultRenderersFactory(service)
+        private val musicAudioAttributes: AudioAttributes = AudioAttributes.Builder()
+            .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+            .setUsage(C.USAGE_MEDIA)
+            .build()
+
+        private fun buildExoPlayer(handleAudioFocus: Boolean): ExoPlayer {
+            val renderersFactory = DefaultRenderersFactory(service)
                 .setExtensionRendererMode(
                     when (Settings.get().main().fFmpegPlugin) {
                         0 -> EXTENSION_RENDERER_MODE_OFF
@@ -741,7 +756,38 @@ class MusicPlaybackService : MediaSessionService() {
                         else -> EXTENSION_RENDERER_MODE_OFF
                     }
                 )
-        ).setMediaSourceFactory(FenrirMediaSourceFactory()).build()
+            val loadControl = DefaultLoadControl.Builder()
+                .setBufferDurationsMs(
+                    DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
+                    DefaultLoadControl.DEFAULT_MAX_BUFFER_MS,
+                    1_500,
+                    DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS
+                )
+                .setPrioritizeTimeOverSizeThresholds(true)
+                .build()
+            return ExoPlayer.Builder(service, renderersFactory)
+                .setMediaSourceFactory(FenrirMediaSourceFactory())
+                .setLoadControl(loadControl)
+                .setAudioAttributes(musicAudioAttributes, handleAudioFocus)
+                .setHandleAudioBecomingNoisy(handleAudioFocus)
+                .setWakeMode(C.WAKE_MODE_NETWORK)
+                .build()
+        }
+
+        private val deckA: ExoPlayer = buildExoPlayer(handleAudioFocus = true)
+        private val deckB: ExoPlayer = buildExoPlayer(handleAudioFocus = false)
+        var exoplayer: ExoPlayer = deckA
+            private set
+        private var auxPlayer: ExoPlayer = deckB
+
+        private var preloadedIndex: Int = C.INDEX_UNSET
+        private var preloadedTrackKey: String? = null
+        private var preloadedReady: Boolean = false
+        private var fadingOutPlayer: ExoPlayer? = null
+        private var crossfadeStartElapsedMs: Long = 0L
+        private var crossfadeActiveMs: Long = 0L
+        private var crossfadeSuppressedForCurrentTrack: Boolean = false
+
         private val cancelableJob = CancelableJob()
         private val audioInteractor: IAudioInteractor = InteractorFactory.createAudioInteractor()
         var isPreparing = false
@@ -964,6 +1010,8 @@ class MusicPlaybackService : MediaSessionService() {
         // восстановленную очередь (onPlaybackResumption -> setMediaItems -> play).
         fun beginExternalRestore(audios: List<Audio>) {
             val service = mService.get() ?: return
+            cancelPreloadAndCrossfade("external_restore")
+            crossfadeSuppressedForCurrentTrack = false
             errorsCount = 0
             hasErrorPlayback = false
             isPreparing = true
@@ -973,15 +1021,15 @@ class MusicPlaybackService : MediaSessionService() {
             exoplayer.repeatMode = prefs.getInt(PREFS_REPEAT, Player.REPEAT_MODE_OFF)
             pendingRestoreShuffle = prefs.getBoolean(PREFS_SHUFFLE, false)
             exoplayer.shuffleModeEnabled = false
-            exoplayer.setAudioAttributes(
-                AudioAttributes.Builder().setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
-                    .setUsage(C.USAGE_MEDIA).build(), true
-            )
+            exoplayer.setAudioAttributes(musicAudioAttributes, true)
+            exoplayer.setHandleAudioBecomingNoisy(true)
         }
 
         fun setSources(audios: List<Audio>, startIndex: Int = 0, startPositionMs: Long = 0L) {
             // FENRIR-CI: новая очередь из приложения — свежие ссылки, восстановление не нужно.
             // Cache snapshots can contain expired VK URLs too, not just resumed queues.
+            cancelPreloadAndCrossfade("set_sources")
+            crossfadeSuppressedForCurrentTrack = false
             RestoredUrlRefresher.reset(audios)
             deferredTracks.clear()
             errorTrackKey = null
@@ -1004,10 +1052,8 @@ class MusicPlaybackService : MediaSessionService() {
                 applyPersistentShuffleOrder()
             }
             exoplayer.prepare()
-            exoplayer.setAudioAttributes(
-                AudioAttributes.Builder().setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
-                    .setUsage(C.USAGE_MEDIA).build(), true
-            )
+            exoplayer.setAudioAttributes(musicAudioAttributes, true)
+            exoplayer.setHandleAudioBecomingNoisy(true)
         }
 
         // FENRIR-CI: строит и применяет персистентную шафл-перестановку по всей текущей очереди.
@@ -1059,11 +1105,15 @@ class MusicPlaybackService : MediaSessionService() {
                 changed = true
             }
             if (changed && exoplayer.shuffleModeEnabled) applyPersistentShuffleOrder()
-            if (changed) trace("queue_sync", "desired" to desired.size, "size" to currentQueue.size)
+            if (changed) {
+                cancelPreload("queue_sync")
+                trace("queue_sync", "desired" to desired.size, "size" to currentQueue.size)
+            }
             return changed
         }
 
         fun insertSourceAfterCurrent(audio: Audio) {
+            cancelPreload("insert_after_current")
             val at = exoplayer.currentMediaItemIndex + 1
             currentQueue = ArrayList(currentAudiosInMediaOrder()).apply { add(at, audio) }
             trace("insert", "at" to at, "track" to PlaybackTrace.audio(audio))
@@ -1095,6 +1145,7 @@ class MusicPlaybackService : MediaSessionService() {
             if (toAdd.isEmpty()) {
                 return false
             }
+            cancelPreload("append_sources")
             trace("append", "requested" to newAudios.size, "added" to toAdd.size)
             currentQueue = ArrayList(currentQueue).apply { addAll(toAdd) }
             exoplayer.addMediaSources(newSources)
@@ -1107,12 +1158,14 @@ class MusicPlaybackService : MediaSessionService() {
         fun play() {
             if (isPrepared) {
                 if (exoplayer.playerError != null) {
+                    cancelPreloadAndCrossfade("play_after_error")
                     deferredTracks.clear()
                     errorsCount = 0
                     errorTrackKey = null
                     exoplayer.prepare()
                 }
                 if (exoplayer.playbackState == Player.STATE_ENDED && exoplayer.shuffleModeEnabled) {
+                    cancelPreloadAndCrossfade("play_after_ended")
                     // Re-anchor after a completed or manually-skipped partial pass;
                     // play the next eligible item, not the just-ended item again.
                     applyPersistentShuffleOrder()
@@ -1123,16 +1176,20 @@ class MusicPlaybackService : MediaSessionService() {
         }
 
         fun prev() {
+            cancelPreloadAndCrossfade("command_previous")
             trace("command_previous")
             exoplayer.seekToPrevious()
         }
 
         fun next() {
+            cancelPreloadAndCrossfade("command_next")
             trace("command_next")
             exoplayer.seekToNext()
         }
 
         fun playAt(position: Int, explicitSelection: Boolean = false, startPositionMs: Long = 0L) {
+            cancelPreloadAndCrossfade("command_play_at")
+            crossfadeSuppressedForCurrentTrack = false
             val targetPos = startPositionMs.coerceAtLeast(0L)
             trace("command_play_at", "target" to position, "explicit" to explicitSelection, "posMs" to targetPos)
             exoplayer.seekTo(position, targetPos)
@@ -1152,6 +1209,7 @@ class MusicPlaybackService : MediaSessionService() {
         }
 
         fun stop() {
+            cancelPreloadAndCrossfade("stop")
             isPreparing = false
             isPrepared = false
             isPlaying = false
@@ -1161,14 +1219,18 @@ class MusicPlaybackService : MediaSessionService() {
         fun release() {
             trace("release")
             traceHandler.removeCallbacks(heartbeat)
+            cancelPreloadAndCrossfade("release")
             stop()
-            exoplayer.clearMediaItems()
-            exoplayer.release()
+            deckA.clearMediaItems()
+            deckA.release()
+            deckB.clearMediaItems()
+            deckB.release()
             mService.get()?.broadcastAudioSessionClose()
             cancelableJob.cancel()
         }
 
         fun pause() {
+            cancelPreloadAndCrossfade("pause")
             if (isPlaying) {
                 exoplayer.pause()
             }
@@ -1181,6 +1243,7 @@ class MusicPlaybackService : MediaSessionService() {
             get() = if (exoplayer.currentPosition == C.TIME_UNSET) -1 else exoplayer.currentPosition
 
         fun seek(whereto: Long): Long {
+            cancelPreloadAndCrossfade("seek")
             trace("command_seek", "targetMs" to whereto)
             exoplayer.seekTo(whereto)
             return whereto
@@ -1212,10 +1275,10 @@ class MusicPlaybackService : MediaSessionService() {
         val currentAudio: Audio?
             get() = exoplayer.currentMediaItem?.localConfiguration?.tag as? Audio
 
-        fun getShuffleOrderIndexes(): List<Int> {
+        fun getShuffleOrderIndexes(player: ExoPlayer = exoplayer): List<Int> {
             val result = mutableListOf<Int>()
-            if (exoplayer.shuffleModeEnabled) {
-                val shuffleOrder = exoplayer.shuffleOrder
+            if (player.shuffleModeEnabled) {
+                val shuffleOrder = player.shuffleOrder
                 var index = shuffleOrder.firstIndex
 
                 while (index != C.INDEX_UNSET) {
@@ -1223,7 +1286,7 @@ class MusicPlaybackService : MediaSessionService() {
                     index = shuffleOrder.getNextIndex(index)
                 }
             } else {
-                for (i in 0 until exoplayer.mediaItemCount) {
+                for (i in 0 until player.mediaItemCount) {
                     result.add(i)
                 }
             }
@@ -1252,6 +1315,7 @@ class MusicPlaybackService : MediaSessionService() {
                 if (exoplayer.shuffleModeEnabled == shuffleMode) {
                     return
                 }
+                cancelPreload("shuffle_mode_changed")
                 if (shuffleMode) {
                     // FENRIR-CI: включаем шафл по всей очереди с учётом уже прозвучавших треков.
                     applyPersistentShuffleOrder()
@@ -1263,6 +1327,7 @@ class MusicPlaybackService : MediaSessionService() {
         var repeatMode: Int
             get() = exoplayer.repeatMode
             set(repeatMode) {
+                cancelPreload("repeat_mode_changed")
                 exoplayer.repeatMode = repeatMode
             }
 
@@ -1271,13 +1336,340 @@ class MusicPlaybackService : MediaSessionService() {
         private var twoThirdsLogged = false
         private var heartbeatTicks = 0
         private val knownDurations = HashMap<String, Long>()
-        private val traceHandler = Handler(exoplayer.applicationLooper)
+        private val traceHandler = Handler(Looper.getMainLooper())
         private val heartbeat = object : Runnable {
             override fun run() {
                 if (!exoplayer.isPlaying) return
                 if (heartbeatTicks++ % 15 == 0) trace("heartbeat")
                 rememberAndMarkCurrent()
+                maybePreloadNextTrack()
+                maybeScheduleOrTriggerCrossfade()
                 traceHandler.postDelayed(this, 1_000)
+            }
+        }
+
+        private val crossfadeTriggerRunnable = Runnable {
+            maybeScheduleOrTriggerCrossfade()
+        }
+
+        private val crossfadeFadeRunnable = object : Runnable {
+            override fun run() {
+                val outgoing = fadingOutPlayer ?: return
+                val totalMs = crossfadeActiveMs.coerceAtLeast(1L)
+                val elapsed = (SystemClock.elapsedRealtime() - crossfadeStartElapsedMs).coerceAtLeast(0L)
+                val progress = (elapsed.toFloat() / totalMs.toFloat()).coerceIn(0f, 1f)
+                val (outGain, inGain) = CrossfadePolicy.equalPowerGains(progress)
+                outgoing.volume = outGain
+                exoplayer.volume = inGain
+                if (progress >= 1f) {
+                    finishFadeOut("completed")
+                } else {
+                    traceHandler.postDelayed(this, 40L)
+                }
+            }
+        }
+
+        private fun cancelPreload(reason: String) {
+            traceHandler.removeCallbacks(crossfadeTriggerRunnable)
+            if (preloadedIndex == C.INDEX_UNSET && fadingOutPlayer != null) {
+                return
+            }
+            if (preloadedIndex != C.INDEX_UNSET) {
+                preloadedIndex = C.INDEX_UNSET
+                preloadedTrackKey = null
+                preloadedReady = false
+                if (fadingOutPlayer !== auxPlayer) {
+                    auxPlayer.playWhenReady = false
+                    auxPlayer.stop()
+                    auxPlayer.clearMediaItems()
+                    auxPlayer.volume = 1f
+                }
+                trace("crossfade_preload_cancel", "reason" to reason)
+            }
+        }
+
+        private fun finishFadeOut(reason: String) {
+            traceHandler.removeCallbacks(crossfadeFadeRunnable)
+            val outgoing = fadingOutPlayer ?: return
+            fadingOutPlayer = null
+            outgoing.volume = 1f
+            outgoing.pause()
+            outgoing.stop()
+            outgoing.clearMediaItems()
+            exoplayer.volume = 1f
+            trace("crossfade_end", "reason" to reason)
+        }
+
+        private fun cancelPreloadAndCrossfade(reason: String) {
+            traceHandler.removeCallbacks(crossfadeTriggerRunnable)
+            cancelPreload(reason)
+            finishFadeOut(reason)
+        }
+
+        private fun maybePreloadNextTrack() {
+            if (fadingOutPlayer != null || crossfadeSuppressedForCurrentTrack) {
+                return
+            }
+            val crossfadeMs = Settings.get().main().audioCrossfadeMs
+            val currentIndex = exoplayer.currentMediaItemIndex
+            val nextIndex = exoplayer.nextMediaItemIndex
+            val pos = exoplayer.currentPosition
+            val dur = exoplayer.duration
+            if (!CrossfadePolicy.shouldPreloadNext(
+                    exoplayer.isPlaying,
+                    crossfadeMs,
+                    exoplayer.repeatMode,
+                    pos,
+                    dur,
+                    currentIndex,
+                    nextIndex
+                )
+            ) {
+                return
+            }
+            val nextAudio = currentQueue.getOrNull(nextIndex) ?: return
+            if (nextIndex >= exoplayer.mediaItemCount) return
+            val nextItem = exoplayer.getMediaItemAt(nextIndex)
+            if (nextItem.localConfiguration?.uri?.toString()?.contains("audio_error.ogg") == true) {
+                return
+            }
+            val nextKey = PersistentShuffle.keyOf(nextAudio)
+            if (preloadedIndex == nextIndex && preloadedTrackKey == nextKey) {
+                return
+            }
+            cancelPreload("retarget")
+            preloadedIndex = nextIndex
+            preloadedTrackKey = nextKey
+            preloadedReady = false
+            auxPlayer.volume = 0f
+            auxPlayer.playWhenReady = false
+            auxPlayer.setMediaSource(buildMediaSource(nextItem, nextAudio))
+            auxPlayer.prepare()
+            trace(
+                "crossfade_preload",
+                "nextIndex" to nextIndex,
+                "nextTrack" to PlaybackTrace.audio(nextAudio),
+                "remainingMs" to (dur - pos)
+            )
+        }
+
+        private fun maybeScheduleOrTriggerCrossfade() {
+            traceHandler.removeCallbacks(crossfadeTriggerRunnable)
+            if (fadingOutPlayer != null || crossfadeSuppressedForCurrentTrack) {
+                return
+            }
+            val crossfadeMs = Settings.get().main().audioCrossfadeMs
+            val currentIndex = exoplayer.currentMediaItemIndex
+            val nextIndex = exoplayer.nextMediaItemIndex
+            val pos = exoplayer.currentPosition
+            val dur = exoplayer.duration
+            if (crossfadeMs <= 0L || !exoplayer.isPlaying ||
+                exoplayer.repeatMode == Player.REPEAT_MODE_ONE ||
+                nextIndex == C.INDEX_UNSET ||
+                nextIndex != preloadedIndex ||
+                !preloadedReady ||
+                auxPlayer.playbackState != Player.STATE_READY
+            ) {
+                return
+            }
+            if (!CrossfadePolicy.isTrackEligible(crossfadeMs, dur) || pos < 0L) {
+                return
+            }
+            val remainingMs = dur - pos
+            if (CrossfadePolicy.shouldTriggerCrossfade(
+                    exoplayer.isPlaying,
+                    crossfadeMs,
+                    exoplayer.repeatMode,
+                    pos,
+                    dur,
+                    currentIndex,
+                    nextIndex,
+                    preloadedReady
+                )
+            ) {
+                startCrossfade(crossfadeMs)
+            } else if (remainingMs > crossfadeMs && remainingMs <= crossfadeMs + 1_500L) {
+                traceHandler.postDelayed(
+                    crossfadeTriggerRunnable,
+                    (remainingMs - crossfadeMs).coerceAtLeast(16L)
+                )
+            }
+        }
+
+        private fun startCrossfade(crossfadeMs: Long) {
+            if (fadingOutPlayer != null || !preloadedReady || auxPlayer.playbackState != Player.STATE_READY) {
+                return
+            }
+            val outgoing = exoplayer
+            val incoming = auxPlayer
+            val nextIdx = preloadedIndex
+            val count = outgoing.mediaItemCount
+            if (nextIdx !in 0 until count || incoming.mediaItemCount != 1) {
+                cancelPreload("invalid_state")
+                return
+            }
+            val items = ArrayList<MediaItem>(count)
+            for (i in 0 until count) {
+                items.add(outgoing.getMediaItemAt(i))
+            }
+            val oldItem = outgoing.currentMediaItem
+            val oldAudio = oldItem?.localConfiguration?.tag as? Audio
+            val oldPos = outgoing.currentPosition
+            val oldDur = outgoing.duration
+            val oldIndex = outgoing.currentMediaItemIndex
+            markProgress(oldAudio, oldPos, oldDur, oldItem?.localConfiguration?.uri?.toString())
+
+            if (nextIdx > 0) {
+                incoming.addMediaItems(0, items.subList(0, nextIdx))
+            }
+            if (nextIdx + 1 < count) {
+                incoming.addMediaItems(items.subList(nextIdx + 1, count))
+            }
+            val wasShuffle = outgoing.shuffleModeEnabled
+            val wasRepeat = outgoing.repeatMode
+            incoming.repeatMode = wasRepeat
+            if (wasShuffle) {
+                val order = getShuffleOrderIndexes(outgoing).toIntArray()
+                if (order.size == count) {
+                    incoming.setShuffleOrder(MusicShuffleOrder(order, System.nanoTime()))
+                }
+            }
+            incoming.shuffleModeEnabled = wasShuffle
+
+            outgoing.setAudioAttributes(musicAudioAttributes, false)
+            outgoing.setHandleAudioBecomingNoisy(false)
+            incoming.setAudioAttributes(musicAudioAttributes, true)
+            incoming.setHandleAudioBecomingNoisy(true)
+
+            preloadedIndex = C.INDEX_UNSET
+            preloadedTrackKey = null
+            preloadedReady = false
+            fadingOutPlayer = outgoing
+            exoplayer = incoming
+            auxPlayer = outgoing
+            isPreparing = false
+            isPrepared = true
+            isPlaying = true
+            errorsCount = 0
+            errorTrackKey = null
+            twoThirdsLogged = false
+            crossfadeSuppressedForCurrentTrack = false
+            crossfadeStartElapsedMs = SystemClock.elapsedRealtime()
+            crossfadeActiveMs = crossfadeMs.coerceAtMost(
+                (oldDur - oldPos).coerceAtLeast(CrossfadePolicy.MIN_TRIGGER_REMAINING_MS)
+            )
+
+            val newAudioSessionId = incoming.audioSessionId
+            if (newAudioSessionId != C.AUDIO_SESSION_ID_UNSET && newAudioSessionId != lastAudioSessionId) {
+                lastAudioSessionId = newAudioSessionId
+                mService.get()?.broadcastAudioSession()
+            }
+
+            incoming.volume = 0f
+            mService.get()?.switchMediaSessionPlayer(incoming)
+            incoming.play()
+
+            val nextItem = items[nextIdx]
+            trace(
+                "crossfade_start",
+                "oldIndex" to oldIndex,
+                "oldTrack" to PlaybackTrace.audio(oldAudio),
+                "oldMs" to oldPos,
+                "oldDurMs" to oldDur,
+                "crossfadeMs" to crossfadeActiveMs
+            )
+            handleMediaItemActivated(nextItem, Player.MEDIA_ITEM_TRANSITION_REASON_AUTO)
+            mService.get()?.notifyChange(QUEUE_CHANGED)
+            traceHandler.removeCallbacks(crossfadeFadeRunnable)
+            traceHandler.post(crossfadeFadeRunnable)
+        }
+
+        private fun handleMediaItemActivated(
+            mediaItem: MediaItem?,
+            @MediaItemTransitionReason reason: Int
+        ) {
+            trace("transition", "reason" to reason)
+            twoThirdsLogged = false
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO && exoplayer.shuffleModeEnabled) {
+                val ctx = mService.get()
+                if (ctx != null && PersistentShuffle.isPassComplete(ctx, ctx.currentQueueId, currentQueue)) {
+                    trace("pass_boundary")
+                    applyPersistentShuffleOrder()
+                }
+            }
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK
+                || reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO
+                || reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED
+            ) {
+                mService.get()?.onceCloseMiniPlayer = false
+                mService.get()?.notifyChange(META_CHANGED)
+                mService.get()?.saveResumeState()
+
+                // Manual previous/next and external controller seeks can enter history.
+                // Re-anchor so the automatic successor is never another history item.
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK && exoplayer.shuffleModeEnabled) {
+                    applyPersistentShuffleOrder()
+                }
+
+                val accountId = Settings.get().accounts().current
+                val audio = mediaItem?.localConfiguration?.tag as? Audio
+                if (audio != null && !Utils.isHiddenAccount(accountId) && !audio.isLocalServer && !audio.isLocal) {
+                    if (mediaItem.localConfiguration?.uri?.toString()
+                            ?.contains("audio_error.ogg") == true
+                    ) {
+                        mService.get()?.notifyTrackUnavailable(audio)
+                    }
+                    // FENRIR-CI: в «Папку с загруженной музыкой» кэшируем только треки
+                    // очереди «Моей музыки» — не из поиска, чужих плейлистов и т. п.
+                    val inMyMusic = MyMusicPolicy.shouldTransparentCache(
+                        mService.get()?.currentQueueId, accountId
+                    )
+                    if (Settings.get().main().isForce_cache && !inMyMusic) {
+                        trace("transparent_cache_skipped", "reason" to "not_my_music")
+                    }
+                    if (Settings.get().main().isForce_cache && inMyMusic
+                        && (!audio.isHLS || FenrirNative.isNativeLoaded || Settings.get()
+                            .main().isUse_api_5_90_for_audio)
+                        && audio.url?.contains("audio_api_unavailable") != true
+                    ) {
+                        val localPath = GetLocalTrackLink(audio)?.toUri()?.path
+                        val localFile = if (!localPath.isNullOrEmpty()) File(localPath) else null
+                        if (localFile == null || !localFile.isFile ||
+                            localFile.length() < MIN_VALID_AUDIO_BYTES
+                        ) {
+                            try {
+                                WorkManager.getInstance(Includes.provideApplicationContext())
+                                    .enqueueUniqueWork(
+                                        "transparent_cache_${audio.ownerId}_${audio.id}",
+                                        ExistingWorkPolicy.KEEP,
+                                        TransparentCacheWorker.makeRequest(audio, accountId)
+                                    )
+                            } catch (_: Exception) {
+                            }
+                        }
+                    }
+                    var single = audioInteractor.trackEvents(
+                        accountId,
+                        audio
+                    )
+                    if (Settings.get()
+                            .main()
+                            .isAudioBroadcastActive
+                    ) {
+                        single = single.andThen(
+                            audioInteractor.sendBroadcast(
+                                accountId,
+                                audio.ownerId,
+                                audio.id,
+                                audio.accessKey,
+                                setOf(accountId)
+                            )
+                        )
+                    }
+                    cancelableJob.set(
+                        single.hiddenIO()
+                    )
+                }
             }
         }
 
@@ -1326,15 +1718,11 @@ class MusicPlaybackService : MediaSessionService() {
                 "errors" to errorsCount, *fields)
         }
 
-        init {
-            exoplayer.setHandleAudioBecomingNoisy(true)
-            exoplayer.setWakeMode(C.WAKE_MODE_NETWORK)
+        private fun attachPlayerListeners(target: ExoPlayer) {
+            target.repeatMode = Player.REPEAT_MODE_OFF
+            target.shuffleOrder = MusicShuffleOrder(0)
 
-            exoplayer.repeatMode = Player.REPEAT_MODE_OFF
-            exoplayer.shuffleOrder = MusicShuffleOrder(0)
-
-            trace("player_created")
-            exoplayer.addAnalyticsListener(object : AnalyticsListener {
+            target.addAnalyticsListener(object : AnalyticsListener {
                 override fun onLoadError(
                     eventTime: AnalyticsListener.EventTime,
                     loadEventInfo: LoadEventInfo,
@@ -1342,6 +1730,16 @@ class MusicPlaybackService : MediaSessionService() {
                     error: IOException,
                     wasCanceled: Boolean
                 ) {
+                    if (target === auxPlayer && fadingOutPlayer == null && preloadedIndex != C.INDEX_UNSET) {
+                        trace(
+                            "crossfade_preload_load_error",
+                            "error" to error.javaClass.simpleName,
+                            "httpCode" to (error as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.responseCode,
+                            "canceled" to wasCanceled
+                        )
+                        return
+                    }
+                    if (target !== exoplayer) return
                     // Analytics callback is on player application looper. No URI/query strings.
                     trace("load_error", "error" to error.javaClass.simpleName,
                         "httpCode" to (error as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException)?.responseCode,
@@ -1350,8 +1748,22 @@ class MusicPlaybackService : MediaSessionService() {
                         "canceled" to wasCanceled, "window" to eventTime.windowIndex)
                 }
             })
-            exoplayer.addListener(object : Player.Listener {
+            target.addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(@Player.State state: Int) {
+                    if (target === fadingOutPlayer) {
+                        if (state == Player.STATE_ENDED) {
+                            finishFadeOut("outgoing_ended")
+                        }
+                        return
+                    }
+                    if (target === auxPlayer) {
+                        if (state == Player.STATE_READY && preloadedIndex != C.INDEX_UNSET) {
+                            preloadedReady = true
+                            maybeScheduleOrTriggerCrossfade()
+                        }
+                        return
+                    }
+                    if (target !== exoplayer) return
                     trace("playback_state", "state" to state)
                     when (state) {
                         Player.STATE_READY -> if (isPreparing) {
@@ -1373,11 +1785,16 @@ class MusicPlaybackService : MediaSessionService() {
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     super.onIsPlayingChanged(isPlaying)
+                    if (target !== exoplayer) return
                     trace("is_playing", "playing" to isPlaying)
                     traceHandler.removeCallbacks(heartbeat)
                     if (isPlaying) {
                         rememberAndMarkCurrent()
+                        maybePreloadNextTrack()
+                        maybeScheduleOrTriggerCrossfade()
                         traceHandler.postDelayed(heartbeat, 1_000)
+                    } else {
+                        traceHandler.removeCallbacks(crossfadeTriggerRunnable)
                     }
                     if (!isPlaying) {
                         rememberAndMarkCurrent()
@@ -1392,7 +1809,11 @@ class MusicPlaybackService : MediaSessionService() {
                     playWhenReady: Boolean,
                     @Player.PlayWhenReadyChangeReason reason: Int
                 ) {
+                    if (target !== exoplayer) return
                     trace("play_when_ready", "ready" to playWhenReady, "reason" to reason)
+                    if (!playWhenReady) {
+                        cancelPreloadAndCrossfade("play_when_ready_false")
+                    }
                     if (isPlaying != playWhenReady) {
                         isPlaying = playWhenReady
                         mService.get()?.notifyChange(PLAY_STATE_CHANGED)
@@ -1404,93 +1825,15 @@ class MusicPlaybackService : MediaSessionService() {
                     @MediaItemTransitionReason reason: Int
                 ) {
                     super.onMediaItemTransition(mediaItem, reason)
-                    trace("transition", "reason" to reason)
-                    twoThirdsLogged = false
-                    if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO && exoplayer.shuffleModeEnabled) {
-                        val ctx = mService.get()
-                        if (ctx != null && PersistentShuffle.isPassComplete(ctx, ctx.currentQueueId, currentQueue)) {
-                            trace("pass_boundary")
-                            applyPersistentShuffleOrder()
-                        }
-                    }
-                    if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK
-                        || reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO
-                        || reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED
-                    ) {
-                        mService.get()?.onceCloseMiniPlayer = false
-                        mService.get()?.notifyChange(META_CHANGED)
-                        mService.get()?.saveResumeState()
-
-                        // Manual previous/next and external controller seeks can enter history.
-                        // Re-anchor so the automatic successor is never another history item.
-                        if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK && exoplayer.shuffleModeEnabled) {
-                            applyPersistentShuffleOrder()
-                        }
-
-                        val accountId = Settings.get().accounts().current
-                        val audio = mediaItem?.localConfiguration?.tag as? Audio
-                        if (audio != null && !Utils.isHiddenAccount(accountId) && !audio.isLocalServer && !audio.isLocal) {
-                            if (mediaItem.localConfiguration?.uri?.toString()
-                                    ?.contains("audio_error.ogg") == true
-                            ) {
-                                mService.get()?.notifyTrackUnavailable(audio)
-                            }
-                            // FENRIR-CI: в «Папку с загруженной музыкой» кэшируем только треки
-                            // очереди «Моей музыки» — не из поиска, чужих плейлистов и т. п.
-                            val inMyMusic = MyMusicPolicy.shouldTransparentCache(
-                                mService.get()?.currentQueueId, accountId
-                            )
-                            if (Settings.get().main().isForce_cache && !inMyMusic) {
-                                trace("transparent_cache_skipped", "reason" to "not_my_music")
-                            }
-                            if (Settings.get().main().isForce_cache && inMyMusic
-                                && (!audio.isHLS || FenrirNative.isNativeLoaded || Settings.get()
-                                    .main().isUse_api_5_90_for_audio)
-                                && audio.url?.contains("audio_api_unavailable") != true
-                            ) {
-                                val localPath = GetLocalTrackLink(audio)?.toUri()?.path
-                                val localFile = if (!localPath.isNullOrEmpty()) File(localPath) else null
-                                if (localFile == null || !localFile.isFile ||
-                                    localFile.length() < MIN_VALID_AUDIO_BYTES
-                                ) {
-                                    try {
-                                        WorkManager.getInstance(Includes.provideApplicationContext())
-                                            .enqueueUniqueWork(
-                                                "transparent_cache_${audio.ownerId}_${audio.id}",
-                                                ExistingWorkPolicy.KEEP,
-                                                TransparentCacheWorker.makeRequest(audio, accountId)
-                                            )
-                                    } catch (_: Exception) {
-                                    }
-                                }
-                            }
-                            var single = audioInteractor.trackEvents(
-                                accountId,
-                                audio
-                            )
-                            if (Settings.get()
-                                    .main()
-                                    .isAudioBroadcastActive
-                            ) {
-                                single = single.andThen(
-                                    audioInteractor.sendBroadcast(
-                                        accountId,
-                                        audio.ownerId,
-                                        audio.id,
-                                        audio.accessKey,
-                                        setOf(accountId)
-                                    )
-                                )
-                            }
-                            cancelableJob.set(
-                                single.hiddenIO()
-                            )
-                        }
-                    }
+                    if (target !== exoplayer) return
+                    crossfadeSuppressedForCurrentTrack = false
+                    cancelPreload("transition")
+                    handleMediaItemActivated(mediaItem, reason)
                 }
 
                 override fun onEvents(player: Player, events: Player.Events) {
                     super.onEvents(player, events)
+                    if (target !== exoplayer) return
                     if ((events.contains(Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED) || events.contains(
                             Player.EVENT_REPEAT_MODE_CHANGED
                         )) && !events.contains(Player.EVENT_TIMELINE_CHANGED)
@@ -1505,6 +1848,7 @@ class MusicPlaybackService : MediaSessionService() {
 
                 override fun onAudioSessionIdChanged(audioSessionId: Int) {
                     super.onAudioSessionIdChanged(audioSessionId)
+                    if (target !== exoplayer) return
                     lastAudioSessionId = audioSessionId
                     mService.get()?.broadcastAudioSession()
                 }
@@ -1515,6 +1859,7 @@ class MusicPlaybackService : MediaSessionService() {
                     timeline: Timeline,
                     @Player.TimelineChangeReason reason: Int
                 ) {
+                    if (target !== exoplayer) return
                     trace("timeline", "reason" to reason, "windows" to timeline.windowCount)
                     if (reason != Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) {
                         return
@@ -1540,6 +1885,7 @@ class MusicPlaybackService : MediaSessionService() {
                     newPosition: Player.PositionInfo,
                     reason: Int
                 ) {
+                    if (target !== exoplayer) return
                     val oldAudio = oldPosition.mediaItem?.localConfiguration?.tag as? Audio
                     markProgress(oldAudio, oldPosition.positionMs, -1,
                         oldPosition.mediaItem?.localConfiguration?.uri?.toString())
@@ -1552,6 +1898,22 @@ class MusicPlaybackService : MediaSessionService() {
                 }
 
                 override fun onPlayerError(error: PlaybackException) {
+                    if (target === fadingOutPlayer) {
+                        finishFadeOut("outgoing_error")
+                        return
+                    }
+                    if (target === auxPlayer) {
+                        trace(
+                            "crossfade_preload_error",
+                            "code" to error.errorCode,
+                            "name" to error.errorCodeName
+                        )
+                        crossfadeSuppressedForCurrentTrack = true
+                        cancelPreload("preload_error")
+                        return
+                    }
+                    if (target !== exoplayer) return
+                    cancelPreloadAndCrossfade("player_error")
                     trace("player_error", "code" to error.errorCode, "name" to error.errorCodeName,
                         "causes" to generateSequence<Throwable>(error) { it.cause }.take(8)
                             .joinToString(",") { it.javaClass.simpleName })
@@ -1623,6 +1985,12 @@ class MusicPlaybackService : MediaSessionService() {
                     }
                 }
             })
+        }
+
+        init {
+            trace("player_created")
+            attachPlayerListeners(deckA)
+            attachPlayerListeners(deckB)
         }
     }
 

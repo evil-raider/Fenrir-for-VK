@@ -11,4 +11,8 @@
         android:id="@+id/share_playback_debug"
         android:title="@string/share_playback_debug"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/clear_playback_debug"
+        android:title="@string/clear_playback_debug"
+        app:showAsAction="never" />
 </menu>
