@@ -1,0 +1,344 @@
+=== CI start Mon Dec  7 21:30:07 UTC 2026 ===
+
+==================== Patch sources: force finalized targetSdk=36 (installable on release Android) ====================
+appCompileSDK = "37"
+appTargetSDK = "36"
+73:        checkReleaseBuilds = false
+
+==================== Install SDK packages ====================
+yes: standard output: Broken pipe
+Loading package information...                                                  Loading local repository...                                                     [                                       ] 3% Loading local repository...        [                                       ] 3% Fetch remote repository...         [=                                      ] 3% Fetch remote repository...         [=                                      ] 4% Fetch remote repository...         [=                                      ] 5% Fetch remote repository...         [==                                     ] 5% Fetch remote repository...         [==                                     ] 6% Fetch remote repository...         [==                                     ] 7% Fetch remote repository...         [==                                     ] 7% Computing updates...               [===                                    ] 8% Computing updates...               [===                                    ] 10% Computing updates...              [===                                    ] 10% Installing NDK (Side by side) 30.0[===                                    ] 10% Downloading android-ndk-r30-beta2-[====                                   ] 10% Downloading android-ndk-r30-beta2-[====                                   ] 11% Downloading android-ndk-r30-beta2-[====                                   ] 12% Downloading android-ndk-r30-beta2-[=====                                  ] 13% Downloading android-ndk-r30-beta2-[=====                                  ] 14% Downloading android-ndk-r30-beta2-[=====                                  ] 15% Downloading android-ndk-r30-beta2-[======                                 ] 15% Downloading android-ndk-r30-beta2-[======                                 ] 16% Downloading android-ndk-r30-beta2-[======                                 ] 17% Downloading android-ndk-r30-beta2-[=======                                ] 18% Downloading android-ndk-r30-beta2-[=======                                ] 19% Downloading android-ndk-r30-beta2-[=======                                ] 20% Downloading android-ndk-r30-beta2-[========                               ] 20% Downloading android-ndk-r30-beta2-[========                               ] 21% Downloading android-ndk-r30-beta2-[========                               ] 22% Downloading android-ndk-r30-beta2-[=========                              ] 23% Downloading android-ndk-r30-beta2-[=========                              ] 24% Downloading android-ndk-r30-beta2-[=========                              ] 25% Downloading android-ndk-r30-beta2-[==========                             ] 25% Downloading android-ndk-r30-beta2-[==========                             ] 26% Downloading android-ndk-r30-beta2-[==========                             ] 27% Downloading android-ndk-r30-beta2-[===========                            ] 28% Downloading android-ndk-r30-beta2-[===========                            ] 29% Downloading android-ndk-r30-beta2-[===========                            ] 30% Downloading android-ndk-r30-beta2-[============                           ] 30% Downloading android-ndk-r30-beta2-[============                           ] 31% Downloading android-ndk-r30-beta2-[============                           ] 32% Downloading android-ndk-r30-beta2-[============                           ] 33% Downloading android-ndk-r30-beta2-[============                           ] 33% Unzipping...                      [============                           ] 33% Unzipping... android-ndk-r30-beta2[=============                          ] 33% Unzipping... android-ndk-r30-beta2[=============                          ] 34% Unzipping... android-ndk-r30-beta2[=============                          ] 35% Unzipping... android-ndk-r30-beta2[==============                         ] 35% Unzipping... android-ndk-r30-beta2[==============                         ] 36% Unzipping... android-ndk-r30-beta2[==============                         ] 37% Unzipping... android-ndk-r30-beta2[===============                        ] 38% Unzipping... android-ndk-r30-beta2[===============                        ] 39% Unzipping... android-ndk-r30-beta2[===============                        ] 40% Unzipping... android-ndk-r30-beta2[================                       ] 40% Unzipping... android-ndk-r30-beta2[================                       ] 41% Unzipping... android-ndk-r30-beta2[================                       ] 42% Unzipping... android-ndk-r30-beta2[=================                      ] 43% Unzipping... android-ndk-r30-beta2[=================                      ] 44% Unzipping... android-ndk-r30-beta2[=================                      ] 45% Unzipping... android-ndk-r30-beta2[==================                     ] 45% Unzipping... android-ndk-r30-beta2[==================                     ] 46% Unzipping... android-ndk-r30-beta2[==================                     ] 47% Unzipping... android-ndk-r30-beta2[===================                    ] 48% Unzipping... android-ndk-r30-beta2[===================                    ] 49% Unzipping... android-ndk-r30-beta2[===================                    ] 50% Unzipping... android-ndk-r30-beta2[====================                   ] 50% Unzipping... android-ndk-r30-beta2[====================                   ] 51% Unzipping... android-ndk-r30-beta2[====================                   ] 52% Unzipping... android-ndk-r30-beta2[=====================                  ] 53% Unzipping... android-ndk-r30-beta2[=====================                  ] 54% Unzipping... android-ndk-r30-beta2[=====================                  ] 55% Unzipping... android-ndk-r30-beta2[=======================================] 100% Unzipping... android-ndk-r30-beta
+
+platforms:
+android-34
+android-34-ext10
+android-34-ext11
+android-34-ext12
+android-34-ext8
+android-35
+android-35-ext14
+android-35-ext15
+android-36
+android-36-ext18
+android-36-ext19
+android-36.1
+android-37
+android-37.0
+android-37.1
+android-37.2
+android-37.2-beta1
+android-37.2-beta2
+android-37.2-beta3
+ndk exists: yes
+native cache asset: native-192f327e21ab81e8.aar
+
+==================== Native aar: CACHE HIT ====================
+compiled_native:
+total 11828
+drwxr-xr-x  2 runner runner     4096 Dec  7 21:30 .
+drwxr-xr-x 20 runner runner     4096 Dec  7 21:30 ..
+-rw-r--r--  1 runner runner 12100714 Dec  7 21:30 native-release.aar
+
+==================== Build :app_fenrir:assembleFenrirRelease (R8, signed with user keystore) ====================
+
+Welcome to Gradle 9.6.1!
+
+Here are the highlights of this release:
+ - Improved Configuration Cache hit rates
+ - Additional CLI rendering options
+ - Important project hierarchy lookup deprecations
+
+For more details see https://docs.gradle.org/9.6.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :firebase-installations:preBuild UP-TO-DATE
+> Task :fenrir_common:preBuild UP-TO-DATE
+> Task :camera2:preBuild UP-TO-DATE
+> Task :app_fenrir:preBuild UP-TO-DATE
+> Task :camera2:preReleaseBuild UP-TO-DATE
+> Task :app_fenrir:preFenrirReleaseBuild UP-TO-DATE
+> Task :firebase-installations:preFenrirReleaseBuild UP-TO-DATE
+> Task :fenrir_common:preReleaseBuild UP-TO-DATE
+> Task :camera2:mergeReleaseJniLibFolders
+> Task :fenrir_common:mergeReleaseJniLibFolders
+> Task :firebase-installations:mergeFenrirReleaseJniLibFolders
+> Task :app_fenrir:mergeFenrirReleaseJniLibFolders
+> Task :image:preBuild UP-TO-DATE
+> Task :image:preReleaseBuild UP-TO-DATE
+> Task :image:mergeReleaseJniLibFolders
+> Task :firebase-installations:mergeFenrirReleaseNativeLibs NO-SOURCE
+> Task :image:mergeReleaseNativeLibs NO-SOURCE
+> Task :camera2:mergeReleaseNativeLibs NO-SOURCE
+> Task :fenrir_common:mergeReleaseNativeLibs NO-SOURCE
+> Task :firebase-installations:copyFenrirReleaseJniLibsProjectOnly
+> Task :fenrir_common:copyReleaseJniLibsProjectOnly
+> Task :image:copyReleaseJniLibsProjectOnly
+> Task :camera2:copyReleaseJniLibsProjectOnly
+> Task :material:preBuild UP-TO-DATE
+> Task :preference:preBuild UP-TO-DATE
+> Task :recyclerview:preBuild UP-TO-DATE
+> Task :preference:preReleaseBuild UP-TO-DATE
+> Task :material:preReleaseBuild UP-TO-DATE
+> Task :picasso3:preBuild UP-TO-DATE
+> Task :recyclerview:preReleaseBuild UP-TO-DATE
+> Task :picasso3:preReleaseBuild UP-TO-DATE
+> Task :material:mergeReleaseJniLibFolders
+> Task :recyclerview:mergeReleaseJniLibFolders
+> Task :preference:mergeReleaseJniLibFolders
+> Task :picasso3:mergeReleaseJniLibFolders
+> Task :material:mergeReleaseNativeLibs NO-SOURCE
+> Task :recyclerview:mergeReleaseNativeLibs NO-SOURCE
+> Task :preference:mergeReleaseNativeLibs NO-SOURCE
+> Task :picasso3:mergeReleaseNativeLibs NO-SOURCE
+> Task :material:copyReleaseJniLibsProjectOnly
+> Task :recyclerview:copyReleaseJniLibsProjectOnly
+> Task :preference:copyReleaseJniLibsProjectOnly
+> Task :picasso3:copyReleaseJniLibsProjectOnly
+> Task :fenrir_common:generateReleaseBuildConfig FROM-CACHE
+> Task :recyclerview:generateReleaseResources FROM-CACHE
+> Task :recyclerview:packageReleaseResources FROM-CACHE
+> Task :recyclerview:processReleaseNavigationResources FROM-CACHE
+> Task :fenrir_common:generateReleaseResources FROM-CACHE
+> Task :fenrir_common:packageReleaseResources FROM-CACHE
+> Task :fenrir_common:processReleaseNavigationResources FROM-CACHE
+> Task :material:generateReleaseResources FROM-CACHE
+> Task :fenrir_common:parseReleaseLocalResources FROM-CACHE
+> Task :recyclerview:parseReleaseLocalResources FROM-CACHE
+> Task :fenrir_common:generateReleaseRFile FROM-CACHE
+> Task :recyclerview:generateReleaseRFile FROM-CACHE
+> Task :fenrir_common:javaPreCompileRelease FROM-CACHE
+> Task :firebase-installations:generateFenrirReleaseBuildConfig FROM-CACHE
+> Task :firebase-installations:generateFenrirReleaseResources FROM-CACHE
+> Task :firebase-installations:packageFenrirReleaseResources FROM-CACHE
+> Task :firebase-installations:processFenrirReleaseNavigationResources FROM-CACHE
+> Task :firebase-installations:parseFenrirReleaseLocalResources FROM-CACHE
+> Task :firebase-installations:generateFenrirReleaseRFile FROM-CACHE
+> Task :material:packageReleaseResources FROM-CACHE
+> Task :material:processReleaseNavigationResources FROM-CACHE
+> Task :material:parseReleaseLocalResources FROM-CACHE
+> Task :material:generateReleaseRFile FROM-CACHE
+> Task :material:javaPreCompileRelease FROM-CACHE
+> Task :picasso3:generateReleaseBuildConfig FROM-CACHE
+> Task :picasso3:generateReleaseResources FROM-CACHE
+> Task :picasso3:packageReleaseResources FROM-CACHE
+> Task :picasso3:processReleaseNavigationResources FROM-CACHE
+> Task :picasso3:parseReleaseLocalResources FROM-CACHE
+> Task :picasso3:generateReleaseRFile FROM-CACHE
+> Task :firebase-installations:compileFenrirReleaseKotlin FROM-CACHE
+> Task :firebase-installations:javaPreCompileFenrirRelease FROM-CACHE
+> Task :picasso3:compileReleaseKotlin FROM-CACHE
+> Task :picasso3:javaPreCompileRelease FROM-CACHE
+> Task :recyclerview:compileReleaseKotlin FROM-CACHE
+> Task :recyclerview:javaPreCompileRelease FROM-CACHE
+> Task :app_fenrir:mergeFenrirReleaseNativeLibs
+> Task :app_fenrir:stripFenrirReleaseDebugSymbols
+> Task :app_fenrir:extractFenrirReleaseNativeSymbolTables FROM-CACHE
+> Task :app_fenrir:mergeFenrirReleaseNativeDebugMetadata NO-SOURCE
+> Task :image:generateReleaseResources FROM-CACHE
+> Task :image:packageReleaseResources FROM-CACHE
+> Task :image:processReleaseNavigationResources FROM-CACHE
+> Task :image:parseReleaseLocalResources FROM-CACHE
+> Task :image:generateReleaseRFile FROM-CACHE
+> Task :image:javaPreCompileRelease FROM-CACHE
+> Task :preference:generateReleaseResources FROM-CACHE
+> Task :preference:packageReleaseResources FROM-CACHE
+> Task :preference:processReleaseNavigationResources FROM-CACHE
+> Task :preference:parseReleaseLocalResources FROM-CACHE
+> Task :preference:generateReleaseRFile FROM-CACHE
+> Task :preference:javaPreCompileRelease FROM-CACHE
+> Task :camera2:generateReleaseResources FROM-CACHE
+> Task :camera2:packageReleaseResources FROM-CACHE
+> Task :camera2:processReleaseNavigationResources FROM-CACHE
+> Task :camera2:parseReleaseLocalResources FROM-CACHE
+> Task :camera2:generateReleaseRFile FROM-CACHE
+> Task :firebase-installations:compileFenrirReleaseJavaWithJavac FROM-CACHE
+> Task :picasso3:compileReleaseJavaWithJavac FROM-CACHE
+> Task :picasso3:mergeReleaseGeneratedProguardFiles
+> Task :firebase-installations:mergeFenrirReleaseGeneratedProguardFiles
+> Task :firebase-installations:exportFenrirReleaseConsumerProguardFiles
+> Task :picasso3:exportReleaseConsumerProguardFiles
+> Task :recyclerview:compileReleaseJavaWithJavac FROM-CACHE
+> Task :firebase-installations:bundleLibCompileToJarFenrirRelease
+> Task :recyclerview:mergeReleaseGeneratedProguardFiles
+> Task :recyclerview:bundleLibCompileToJarRelease
+> Task :recyclerview:exportReleaseConsumerProguardFiles
+> Task :picasso3:bundleLibCompileToJarRelease
+> Task :fenrir_common:prepareReleaseArtProfile
+> Task :firebase-installations:prepareFenrirReleaseArtProfile
+> Task :image:prepareReleaseArtProfile
+> Task :picasso3:prepareReleaseArtProfile
+> Task :preference:prepareReleaseArtProfile
+> Task :recyclerview:prepareReleaseArtProfile
+> Task :fenrir_common:writeReleaseAarMetadata
+> Task :firebase-installations:writeFenrirReleaseAarMetadata
+> Task :image:writeReleaseAarMetadata
+> Task :picasso3:writeReleaseAarMetadata
+> Task :preference:writeReleaseAarMetadata
+> Task :recyclerview:writeReleaseAarMetadata
+> Task :fenrir_common:extractDeepLinksRelease FROM-CACHE
+> Task :fenrir_common:processReleaseManifest FROM-CACHE
+> Task :firebase-installations:extractDeepLinksFenrirRelease FROM-CACHE
+> Task :firebase-installations:processFenrirReleaseManifest FROM-CACHE
+> Task :image:extractDeepLinksRelease FROM-CACHE
+> Task :image:processReleaseManifest FROM-CACHE
+> Task :picasso3:extractDeepLinksRelease FROM-CACHE
+> Task :picasso3:processReleaseManifest FROM-CACHE
+> Task :preference:extractDeepLinksRelease FROM-CACHE
+> Task :preference:processReleaseManifest FROM-CACHE
+> Task :app_fenrir:checkFenrirReleaseDuplicateClasses
+> Task :recyclerview:extractDeepLinksRelease FROM-CACHE
+> Task :recyclerview:processReleaseManifest FROM-CACHE
+> Task :material:compileReleaseKotlin NO-SOURCE
+> Task :fenrir_common:mapReleaseSourceSetPaths
+> Task :fenrir_common:compileReleaseLibraryResources FROM-CACHE
+> Task :firebase-installations:mapFenrirReleaseSourceSetPaths
+> Task :firebase-installations:compileFenrirReleaseLibraryResources FROM-CACHE
+> Task :image:mapReleaseSourceSetPaths
+> Task :image:compileReleaseLibraryResources FROM-CACHE
+> Task :picasso3:mapReleaseSourceSetPaths
+> Task :picasso3:compileReleaseLibraryResources FROM-CACHE
+> Task :preference:mapReleaseSourceSetPaths
+> Task :preference:compileReleaseLibraryResources FROM-CACHE
+> Task :recyclerview:mapReleaseSourceSetPaths
+> Task :recyclerview:compileReleaseLibraryResources FROM-CACHE
+> Task :firebase-installations:bundleLibRuntimeToJarFenrirRelease
+> Task :picasso3:bundleLibRuntimeToJarRelease
+> Task :recyclerview:bundleLibRuntimeToJarRelease
+> Task :firebase-installations:processFenrirReleaseJavaRes
+> Task :picasso3:processReleaseJavaRes
+> Task :recyclerview:processReleaseJavaRes
+> Task :fenrir_common:generateReleaseAssets UP-TO-DATE
+> Task :fenrir_common:mergeReleaseAssets
+> Task :firebase-installations:generateFenrirReleaseAssets UP-TO-DATE
+> Task :firebase-installations:mergeFenrirReleaseAssets
+> Task :image:generateReleaseAssets UP-TO-DATE
+> Task :image:mergeReleaseAssets
+> Task :picasso3:generateReleaseAssets UP-TO-DATE
+> Task :picasso3:mergeReleaseAssets
+> Task :preference:generateReleaseAssets UP-TO-DATE
+> Task :preference:mergeReleaseAssets
+> Task :recyclerview:generateReleaseAssets UP-TO-DATE
+> Task :recyclerview:mergeReleaseAssets
+> Task :app_fenrir:compileFenrirReleaseAidl FROM-CACHE
+> Task :app_fenrir:generateFenrirReleaseBuildConfig FROM-CACHE
+> Task :camera2:kspReleaseKotlin FROM-CACHE
+> Task :app_fenrir:generateFenrirReleaseResources
+> Task :app_fenrir:processFenrirReleaseGoogleServices FROM-CACHE
+> Task :camera2:compileReleaseKotlin FROM-CACHE
+> Task :camera2:javaPreCompileRelease FROM-CACHE
+> Task :material:compileReleaseJavaWithJavac FROM-CACHE
+> Task :material:mergeReleaseGeneratedProguardFiles
+> Task :material:exportReleaseConsumerProguardFiles
+> Task :material:prepareReleaseArtProfile
+> Task :material:writeReleaseAarMetadata
+> Task :material:extractDeepLinksRelease FROM-CACHE
+> Task :material:processReleaseManifest FROM-CACHE
+> Task :material:mapReleaseSourceSetPaths
+> Task :material:bundleLibCompileToJarRelease
+> Task :material:compileReleaseLibraryResources FROM-CACHE
+> Task :fenrir_common:compileReleaseKotlin FROM-CACHE
+> Task :image:compileReleaseKotlin FROM-CACHE
+> Task :image:compileReleaseJavaWithJavac NO-SOURCE
+> Task :image:mergeReleaseGeneratedProguardFiles
+> Task :image:exportReleaseConsumerProguardFiles
+> Task :fenrir_common:compileReleaseJavaWithJavac FROM-CACHE
+> Task :fenrir_common:mergeReleaseGeneratedProguardFiles
+> Task :fenrir_common:exportReleaseConsumerProguardFiles
+> Task :fenrir_common:bundleLibCompileToJarRelease
+> Task :image:bundleLibCompileToJarRelease
+> Task :fenrir_common:bundleLibRuntimeToJarRelease
+> Task :image:bundleLibRuntimeToJarRelease
+> Task :camera2:compileReleaseJavaWithJavac FROM-CACHE
+> Task :camera2:mergeReleaseGeneratedProguardFiles
+> Task :camera2:exportReleaseConsumerProguardFiles
+> Task :material:bundleLibRuntimeToJarRelease
+> Task :camera2:prepareReleaseArtProfile
+> Task :camera2:writeReleaseAarMetadata
+> Task :camera2:extractDeepLinksRelease FROM-CACHE
+> Task :camera2:processReleaseManifest FROM-CACHE
+> Task :preference:compileReleaseKotlin FROM-CACHE
+> Task :preference:compileReleaseJavaWithJavac NO-SOURCE
+> Task :preference:mergeReleaseGeneratedProguardFiles
+> Task :camera2:mapReleaseSourceSetPaths
+> Task :preference:exportReleaseConsumerProguardFiles
+> Task :camera2:compileReleaseLibraryResources FROM-CACHE
+> Task :preference:bundleLibCompileToJarRelease
+> Task :preference:bundleLibRuntimeToJarRelease
+> Task :camera2:processReleaseJavaRes
+> Task :fenrir_common:processReleaseJavaRes
+> Task :image:processReleaseJavaRes
+> Task :material:processReleaseJavaRes NO-SOURCE
+> Task :preference:processReleaseJavaRes
+> Task :camera2:generateReleaseAssets UP-TO-DATE
+> Task :camera2:mergeReleaseAssets
+> Task :material:generateReleaseAssets UP-TO-DATE
+> Task :material:mergeReleaseAssets
+> Task :camera2:bundleLibCompileToJarRelease
+> Task :app_fenrir:packageFenrirReleaseResources
+> Task :camera2:bundleLibRuntimeToJarRelease
+> Task :app_fenrir:processFenrirReleaseNavigationResources
+> Task :app_fenrir:javaPreCompileFenrirRelease FROM-CACHE
+> Task :app_fenrir:mergeFenrirReleaseArtProfile
+> Task :app_fenrir:mapFenrirReleaseSourceSetPaths
+> Task :app_fenrir:checkFenrirReleaseAarMetadata
+> Task :app_fenrir:compileFenrirReleaseNavigationResources FROM-CACHE
+> Task :app_fenrir:parseFenrirReleaseLocalResources
+> Task :app_fenrir:createFenrirReleaseCompatibleScreenManifests
+> Task :app_fenrir:extractDeepLinksFenrirRelease FROM-CACHE
+> Task :app_fenrir:processFenrirReleaseMainManifest FROM-CACHE
+> Task :app_fenrir:processFenrirReleaseManifest FROM-CACHE
+> Task :app_fenrir:processFenrirReleaseManifestForPackage FROM-CACHE
+> Task :app_fenrir:extractProguardFiles
+> Task :app_fenrir:mergeFenrirReleaseStartupProfile
+> Task :app_fenrir:generateFenrirReleaseAssets UP-TO-DATE
+> Task :app_fenrir:mergeFenrirReleaseAssets
+> Task :app_fenrir:compressFenrirReleaseAssets FROM-CACHE
+> Task :app_fenrir:extractFenrirReleaseVersionControlInfo
+> Task :app_fenrir:writeFenrirReleaseAppMetadata
+> Task :app_fenrir:generateFenrirReleaseRFile
+> Task :app_fenrir:writeFenrirReleaseSigningConfigVersions
+> Task :app_fenrir:mergeFenrirReleaseResources
+> Task :app_fenrir:processFenrirReleaseResources
+> Task :app_fenrir:compileFenrirReleaseKotlin
+> Task :app_fenrir:compileFenrirReleaseJavaWithJavac
+> Task :app_fenrir:mergeFenrirReleaseGeneratedProguardFiles
+> Task :app_fenrir:processFenrirReleaseJavaRes
+> Task :app_fenrir:expandFenrirReleaseArtProfileWildcards
+> Task :app_fenrir:mergeFenrirReleaseJavaResource
+> Task :app_fenrir:minifyFenrirReleaseWithR8
+> Task :app_fenrir:compileFenrirReleaseArtProfile
+> Task :app_fenrir:convertShrunkResourcesToBinaryFenrirRelease
+> Task :app_fenrir:optimizeFenrirReleaseResources
+> Task :app_fenrir:packageFenrirRelease
+> Task :app_fenrir:createFenrirReleaseApkListingFileRedirect
+> Task :app_fenrir:assembleFenrirRelease
+
+BUILD SUCCESSFUL in 4m 2s
+220 actionable tasks: 120 executed, 100 from cache
+
+==================== Collect release APK ====================
+app_fenrir/build/outputs/apk/fenrir/release/app_fenrir-fenrir-release-unsigned.apk
+R8 mapping.txt saved to ci-out
+
+==================== Sign release APK (zipalign + apksigner) ====================
+
+==================== APK diagnostics (sdk + signature) ====================
+package: name='dev.ragnarok.fenrir' versionCode='1000' versionName='121' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+minSdkVersion:'26'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.BLUETOOTH' maxSdkVersion='30'
+uses-permission: name='android.permission.WRITE_EXTERNAL_STORAGE' maxSdkVersion='29'
+  uses-implied-feature: name='android.hardware.bluetooth' reason='requested android.permission.BLUETOOTH permission, and targetSdkVersion > 4'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Number of signers: 1
+https://github.com/evil-raider/Fenrir-for-VK/releases/tag/ci-debug
+Signed release APK published to 'ci-debug': Fenrir-release-signed.apk
+
+==================== CI end status=0 Mon Dec  7 21:34:55 UTC 2026 ====================
