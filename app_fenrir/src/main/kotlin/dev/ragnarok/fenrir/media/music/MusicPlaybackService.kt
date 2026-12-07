@@ -746,8 +746,8 @@ class MusicPlaybackService : MediaSessionService() {
             .setUsage(C.USAGE_MEDIA)
             .build()
 
-        private fun buildExoPlayer(handleAudioFocus: Boolean): ExoPlayer {
-            val renderersFactory = DefaultRenderersFactory(service)
+        private fun buildExoPlayer(context: Context, handleAudioFocus: Boolean): ExoPlayer {
+            val renderersFactory = DefaultRenderersFactory(context)
                 .setExtensionRendererMode(
                     when (Settings.get().main().fFmpegPlugin) {
                         0 -> EXTENSION_RENDERER_MODE_OFF
@@ -765,7 +765,7 @@ class MusicPlaybackService : MediaSessionService() {
                 )
                 .setPrioritizeTimeOverSizeThresholds(true)
                 .build()
-            return ExoPlayer.Builder(service, renderersFactory)
+            return ExoPlayer.Builder(context, renderersFactory)
                 .setMediaSourceFactory(FenrirMediaSourceFactory())
                 .setLoadControl(loadControl)
                 .setAudioAttributes(musicAudioAttributes, handleAudioFocus)
@@ -774,8 +774,8 @@ class MusicPlaybackService : MediaSessionService() {
                 .build()
         }
 
-        private val deckA: ExoPlayer = buildExoPlayer(handleAudioFocus = true)
-        private val deckB: ExoPlayer = buildExoPlayer(handleAudioFocus = false)
+        private val deckA: ExoPlayer = buildExoPlayer(service, handleAudioFocus = true)
+        private val deckB: ExoPlayer = buildExoPlayer(service, handleAudioFocus = false)
         var exoplayer: ExoPlayer = deckA
             private set
         private var auxPlayer: ExoPlayer = deckB
