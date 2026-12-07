@@ -1,4 +1,4 @@
-=== CI start Mon Dec  7 20:20:14 UTC 2026 ===
+=== CI start Mon Dec  7 21:25:57 UTC 2026 ===
 
 ==================== Patch sources: force finalized targetSdk=36 (installable on release Android) ====================
 appCompileSDK = "37"
@@ -35,13 +35,11 @@ native cache asset: native-192f327e21ab81e8.aar
 ==================== Native aar: CACHE HIT ====================
 compiled_native:
 total 11828
-drwxr-xr-x  2 runner runner     4096 Dec  7 20:20 .
-drwxr-xr-x 20 runner runner     4096 Dec  7 20:20 ..
--rw-r--r--  1 runner runner 12100714 Dec  7 20:20 native-release.aar
+drwxr-xr-x  2 runner runner     4096 Dec  7 21:26 .
+drwxr-xr-x 20 runner runner     4096 Dec  7 21:26 ..
+-rw-r--r--  1 runner runner 12100714 Dec  7 21:26 native-release.aar
 
 ==================== Build :app_fenrir:assembleFenrirRelease (R8, signed with user keystore) ====================
-Downloading https://services.gradle.org/distributions/gradle-9.6.1-bin.zip
-.............10%.............20%..............30%.............40%..............50%.............60%.............70%..............80%.............90%..............100%
 
 Welcome to Gradle 9.6.1!
 
@@ -54,179 +52,162 @@ For more details see https://docs.gradle.org/9.6.1/release-notes.html
 
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
-> Task :camera2:preBuild UP-TO-DATE
-> Task :fenrir_common:preBuild UP-TO-DATE
-> Task :firebase-installations:preBuild UP-TO-DATE
 > Task :app_fenrir:preBuild UP-TO-DATE
-> Task :camera2:preReleaseBuild UP-TO-DATE
+> Task :fenrir_common:preBuild UP-TO-DATE
+> Task :camera2:preBuild UP-TO-DATE
+> Task :firebase-installations:preBuild UP-TO-DATE
 > Task :fenrir_common:preReleaseBuild UP-TO-DATE
 > Task :app_fenrir:preFenrirReleaseBuild UP-TO-DATE
+> Task :camera2:preReleaseBuild UP-TO-DATE
 > Task :firebase-installations:preFenrirReleaseBuild UP-TO-DATE
-> Task :firebase-installations:mergeFenrirReleaseJniLibFolders
-> Task :camera2:mergeReleaseJniLibFolders
-> Task :fenrir_common:mergeReleaseJniLibFolders
 > Task :app_fenrir:mergeFenrirReleaseJniLibFolders
+> Task :camera2:mergeReleaseJniLibFolders
 > Task :image:preBuild UP-TO-DATE
+> Task :firebase-installations:mergeFenrirReleaseJniLibFolders
 > Task :image:preReleaseBuild UP-TO-DATE
+> Task :fenrir_common:mergeReleaseJniLibFolders
 > Task :image:mergeReleaseJniLibFolders
-> Task :firebase-installations:mergeFenrirReleaseNativeLibs NO-SOURCE
 > Task :camera2:mergeReleaseNativeLibs NO-SOURCE
 > Task :fenrir_common:mergeReleaseNativeLibs NO-SOURCE
+> Task :firebase-installations:mergeFenrirReleaseNativeLibs NO-SOURCE
 > Task :image:mergeReleaseNativeLibs NO-SOURCE
-> Task :camera2:copyReleaseJniLibsProjectOnly
-> Task :material:preBuild UP-TO-DATE
-> Task :material:preReleaseBuild UP-TO-DATE
 > Task :image:copyReleaseJniLibsProjectOnly
+> Task :camera2:copyReleaseJniLibsProjectOnly
+> Task :fenrir_common:copyReleaseJniLibsProjectOnly
+> Task :material:preBuild UP-TO-DATE
+> Task :preference:preBuild UP-TO-DATE
+> Task :material:preReleaseBuild UP-TO-DATE
+> Task :firebase-installations:copyFenrirReleaseJniLibsProjectOnly
 > Task :picasso3:preBuild UP-TO-DATE
 > Task :picasso3:preReleaseBuild UP-TO-DATE
-> Task :fenrir_common:copyReleaseJniLibsProjectOnly
-> Task :firebase-installations:copyFenrirReleaseJniLibsProjectOnly
-> Task :preference:preBuild UP-TO-DATE
 > Task :preference:preReleaseBuild UP-TO-DATE
 > Task :recyclerview:preBuild UP-TO-DATE
 > Task :recyclerview:preReleaseBuild UP-TO-DATE
-> Task :picasso3:mergeReleaseJniLibFolders
 > Task :material:mergeReleaseJniLibFolders
-> Task :preference:mergeReleaseJniLibFolders
+> Task :picasso3:mergeReleaseJniLibFolders
 > Task :recyclerview:mergeReleaseJniLibFolders
-> Task :picasso3:mergeReleaseNativeLibs NO-SOURCE
-> Task :material:mergeReleaseNativeLibs NO-SOURCE
 > Task :recyclerview:mergeReleaseNativeLibs NO-SOURCE
-> Task :preference:mergeReleaseNativeLibs NO-SOURCE
-> Task :material:copyReleaseJniLibsProjectOnly
-> Task :picasso3:copyReleaseJniLibsProjectOnly
-> Task :preference:copyReleaseJniLibsProjectOnly
+> Task :picasso3:mergeReleaseNativeLibs NO-SOURCE
+> Task :preference:mergeReleaseJniLibFolders
+> Task :material:mergeReleaseNativeLibs NO-SOURCE
 > Task :recyclerview:copyReleaseJniLibsProjectOnly
-> Task :fenrir_common:generateReleaseBuildConfig
-> Task :firebase-installations:generateFenrirReleaseBuildConfig
-> Task :recyclerview:generateReleaseResources
-> Task :firebase-installations:generateFenrirReleaseResources
-> Task :fenrir_common:generateReleaseResources
-> Task :recyclerview:packageReleaseResources
-> Task :recyclerview:processReleaseNavigationResources
-> Task :fenrir_common:packageReleaseResources
-> Task :fenrir_common:processReleaseNavigationResources
-> Task :fenrir_common:parseReleaseLocalResources
-> Task :recyclerview:parseReleaseLocalResources
-> Task :fenrir_common:generateReleaseRFile
-> Task :recyclerview:generateReleaseRFile
-> Task :fenrir_common:javaPreCompileRelease
-> Task :recyclerview:javaPreCompileRelease
-> Task :firebase-installations:packageFenrirReleaseResources
-> Task :firebase-installations:processFenrirReleaseNavigationResources
-> Task :firebase-installations:parseFenrirReleaseLocalResources
-> Task :firebase-installations:generateFenrirReleaseRFile
-> Task :material:generateReleaseResources
-> Task :material:packageReleaseResources
-> Task :material:processReleaseNavigationResources
-> Task :material:parseReleaseLocalResources
-> Task :material:generateReleaseRFile
+> Task :preference:mergeReleaseNativeLibs NO-SOURCE
+> Task :picasso3:copyReleaseJniLibsProjectOnly
+> Task :material:copyReleaseJniLibsProjectOnly
+> Task :preference:copyReleaseJniLibsProjectOnly
+> Task :recyclerview:generateReleaseResources FROM-CACHE
+> Task :fenrir_common:generateReleaseBuildConfig FROM-CACHE
+> Task :recyclerview:packageReleaseResources FROM-CACHE
+> Task :recyclerview:processReleaseNavigationResources FROM-CACHE
+> Task :fenrir_common:generateReleaseResources FROM-CACHE
+> Task :fenrir_common:packageReleaseResources FROM-CACHE
+> Task :fenrir_common:processReleaseNavigationResources FROM-CACHE
+> Task :material:generateReleaseResources FROM-CACHE
+> Task :recyclerview:parseReleaseLocalResources FROM-CACHE
+> Task :fenrir_common:parseReleaseLocalResources FROM-CACHE
+> Task :recyclerview:generateReleaseRFile FROM-CACHE
+> Task :fenrir_common:generateReleaseRFile FROM-CACHE
+> Task :fenrir_common:javaPreCompileRelease FROM-CACHE
+> Task :firebase-installations:generateFenrirReleaseBuildConfig FROM-CACHE
+> Task :firebase-installations:generateFenrirReleaseResources FROM-CACHE
+> Task :firebase-installations:packageFenrirReleaseResources FROM-CACHE
+> Task :firebase-installations:processFenrirReleaseNavigationResources FROM-CACHE
+> Task :firebase-installations:parseFenrirReleaseLocalResources FROM-CACHE
+> Task :firebase-installations:generateFenrirReleaseRFile FROM-CACHE
+> Task :material:packageReleaseResources FROM-CACHE
+> Task :material:processReleaseNavigationResources FROM-CACHE
+> Task :material:parseReleaseLocalResources FROM-CACHE
+> Task :material:generateReleaseRFile FROM-CACHE
 > Task :material:javaPreCompileRelease FROM-CACHE
-> Task :picasso3:generateReleaseBuildConfig
-> Task :picasso3:generateReleaseResources
-> Task :picasso3:packageReleaseResources
-> Task :picasso3:processReleaseNavigationResources
+> Task :picasso3:generateReleaseBuildConfig FROM-CACHE
+> Task :picasso3:generateReleaseResources FROM-CACHE
+> Task :picasso3:packageReleaseResources FROM-CACHE
+> Task :picasso3:processReleaseNavigationResources FROM-CACHE
 > Task :picasso3:parseReleaseLocalResources FROM-CACHE
-> Task :picasso3:generateReleaseRFile
-> Task :firebase-installations:compileFenrirReleaseKotlin
-> Task :firebase-installations:javaPreCompileFenrirRelease
-> Task :recyclerview:compileReleaseKotlin
+> Task :picasso3:generateReleaseRFile FROM-CACHE
+> Task :firebase-installations:compileFenrirReleaseKotlin FROM-CACHE
+> Task :firebase-installations:javaPreCompileFenrirRelease FROM-CACHE
+> Task :recyclerview:compileReleaseKotlin FROM-CACHE
+> Task :recyclerview:javaPreCompileRelease FROM-CACHE
+> Task :picasso3:compileReleaseKotlin FROM-CACHE
+> Task :picasso3:javaPreCompileRelease FROM-CACHE
 > Task :app_fenrir:mergeFenrirReleaseNativeLibs
 > Task :app_fenrir:stripFenrirReleaseDebugSymbols
-> Task :app_fenrir:extractFenrirReleaseNativeSymbolTables
+> Task :app_fenrir:extractFenrirReleaseNativeSymbolTables FROM-CACHE
 > Task :app_fenrir:mergeFenrirReleaseNativeDebugMetadata NO-SOURCE
-> Task :picasso3:javaPreCompileRelease FROM-CACHE
-> Task :image:generateReleaseResources
-> Task :image:packageReleaseResources
-> Task :image:processReleaseNavigationResources
-> Task :image:parseReleaseLocalResources
-> Task :image:generateReleaseRFile
+> Task :image:generateReleaseResources FROM-CACHE
+> Task :image:packageReleaseResources FROM-CACHE
+> Task :image:processReleaseNavigationResources FROM-CACHE
+> Task :image:parseReleaseLocalResources FROM-CACHE
+> Task :image:generateReleaseRFile FROM-CACHE
 > Task :image:javaPreCompileRelease FROM-CACHE
-> Task :preference:generateReleaseResources
-> Task :preference:packageReleaseResources
-> Task :preference:processReleaseNavigationResources
-> Task :preference:parseReleaseLocalResources
-> Task :preference:generateReleaseRFile
+> Task :preference:generateReleaseResources FROM-CACHE
+> Task :preference:packageReleaseResources FROM-CACHE
+> Task :preference:processReleaseNavigationResources FROM-CACHE
+> Task :preference:parseReleaseLocalResources FROM-CACHE
+> Task :preference:generateReleaseRFile FROM-CACHE
 > Task :preference:javaPreCompileRelease FROM-CACHE
-> Task :camera2:generateReleaseResources
-> Task :camera2:packageReleaseResources
-> Task :camera2:processReleaseNavigationResources
-> Task :camera2:parseReleaseLocalResources
-> Task :camera2:generateReleaseRFile
-
-> Task :firebase-installations:compileFenrirReleaseJavaWithJavac
-Note: /home/runner/work/Fenrir-for-VK/Fenrir-for-VK/firebase-installations/src/main/java/com/google/firebase/installations/FirebaseInstallationsException.java uses or overrides a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-
-> Task :picasso3:compileReleaseKotlin
-
-> Task :recyclerview:compileReleaseJavaWithJavac
-Note: /home/runner/work/Fenrir-for-VK/Fenrir-for-VK/recyclerview/src/main/java/androidx/recyclerview/widget/RecyclerView.java uses or overrides a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-
-> Task :picasso3:compileReleaseJavaWithJavac
-> Task :picasso3:mergeReleaseGeneratedProguardFiles
+> Task :camera2:generateReleaseResources FROM-CACHE
+> Task :camera2:packageReleaseResources FROM-CACHE
+> Task :camera2:processReleaseNavigationResources FROM-CACHE
+> Task :camera2:parseReleaseLocalResources FROM-CACHE
+> Task :camera2:generateReleaseRFile FROM-CACHE
+> Task :firebase-installations:compileFenrirReleaseJavaWithJavac FROM-CACHE
 > Task :firebase-installations:mergeFenrirReleaseGeneratedProguardFiles
-> Task :picasso3:exportReleaseConsumerProguardFiles
 > Task :firebase-installations:exportFenrirReleaseConsumerProguardFiles
-> Task :camera2:javaPreCompileRelease
+> Task :picasso3:compileReleaseJavaWithJavac FROM-CACHE
+> Task :picasso3:mergeReleaseGeneratedProguardFiles
+> Task :picasso3:exportReleaseConsumerProguardFiles
+> Task :recyclerview:compileReleaseJavaWithJavac FROM-CACHE
 > Task :firebase-installations:bundleLibCompileToJarFenrirRelease
 > Task :recyclerview:mergeReleaseGeneratedProguardFiles
-> Task :recyclerview:bundleLibCompileToJarRelease
 > Task :recyclerview:exportReleaseConsumerProguardFiles
+> Task :recyclerview:bundleLibCompileToJarRelease
 > Task :picasso3:bundleLibCompileToJarRelease
-> Task :camera2:prepareReleaseArtProfile
 > Task :fenrir_common:prepareReleaseArtProfile
 > Task :firebase-installations:prepareFenrirReleaseArtProfile
 > Task :image:prepareReleaseArtProfile
 > Task :picasso3:prepareReleaseArtProfile
 > Task :preference:prepareReleaseArtProfile
 > Task :recyclerview:prepareReleaseArtProfile
-> Task :camera2:writeReleaseAarMetadata
 > Task :fenrir_common:writeReleaseAarMetadata
 > Task :firebase-installations:writeFenrirReleaseAarMetadata
 > Task :image:writeReleaseAarMetadata
 > Task :picasso3:writeReleaseAarMetadata
 > Task :preference:writeReleaseAarMetadata
 > Task :recyclerview:writeReleaseAarMetadata
-> Task :camera2:extractDeepLinksRelease
-> Task :material:compileReleaseKotlin NO-SOURCE
-> Task :camera2:processReleaseManifest
 > Task :fenrir_common:extractDeepLinksRelease FROM-CACHE
-> Task :fenrir_common:processReleaseManifest
+> Task :app_fenrir:checkFenrirReleaseDuplicateClasses
+> Task :fenrir_common:processReleaseManifest FROM-CACHE
 > Task :firebase-installations:extractDeepLinksFenrirRelease FROM-CACHE
-> Task :firebase-installations:processFenrirReleaseManifest
+> Task :firebase-installations:processFenrirReleaseManifest FROM-CACHE
 > Task :image:extractDeepLinksRelease FROM-CACHE
-> Task :image:processReleaseManifest
+> Task :image:processReleaseManifest FROM-CACHE
 > Task :picasso3:extractDeepLinksRelease FROM-CACHE
-> Task :picasso3:processReleaseManifest
+> Task :picasso3:processReleaseManifest FROM-CACHE
 > Task :preference:extractDeepLinksRelease FROM-CACHE
-> Task :preference:processReleaseManifest
+> Task :preference:processReleaseManifest FROM-CACHE
 > Task :recyclerview:extractDeepLinksRelease FROM-CACHE
-> Task :recyclerview:processReleaseManifest
-> Task :camera2:mapReleaseSourceSetPaths
-> Task :camera2:compileReleaseLibraryResources
+> Task :recyclerview:processReleaseManifest FROM-CACHE
 > Task :fenrir_common:mapReleaseSourceSetPaths
-> Task :fenrir_common:compileReleaseLibraryResources
+> Task :fenrir_common:compileReleaseLibraryResources FROM-CACHE
+> Task :material:compileReleaseKotlin NO-SOURCE
 > Task :firebase-installations:mapFenrirReleaseSourceSetPaths
-> Task :firebase-installations:compileFenrirReleaseLibraryResources
+> Task :firebase-installations:compileFenrirReleaseLibraryResources FROM-CACHE
 > Task :image:mapReleaseSourceSetPaths
-> Task :image:compileReleaseLibraryResources
+> Task :image:compileReleaseLibraryResources FROM-CACHE
 > Task :picasso3:mapReleaseSourceSetPaths
 > Task :picasso3:compileReleaseLibraryResources FROM-CACHE
 > Task :preference:mapReleaseSourceSetPaths
-> Task :preference:compileReleaseLibraryResources
+> Task :preference:compileReleaseLibraryResources FROM-CACHE
 > Task :recyclerview:mapReleaseSourceSetPaths
-> Task :recyclerview:compileReleaseLibraryResources
+> Task :recyclerview:compileReleaseLibraryResources FROM-CACHE
 > Task :firebase-installations:bundleLibRuntimeToJarFenrirRelease
-> Task :app_fenrir:checkFenrirReleaseDuplicateClasses
 > Task :picasso3:bundleLibRuntimeToJarRelease
 > Task :recyclerview:bundleLibRuntimeToJarRelease
 > Task :firebase-installations:processFenrirReleaseJavaRes
 > Task :picasso3:processReleaseJavaRes
 > Task :recyclerview:processReleaseJavaRes
-> Task :camera2:generateReleaseAssets UP-TO-DATE
-> Task :camera2:mergeReleaseAssets
 > Task :fenrir_common:generateReleaseAssets UP-TO-DATE
 > Task :fenrir_common:mergeReleaseAssets
 > Task :firebase-installations:generateFenrirReleaseAssets UP-TO-DATE
@@ -239,138 +220,303 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :preference:mergeReleaseAssets
 > Task :recyclerview:generateReleaseAssets UP-TO-DATE
 > Task :recyclerview:mergeReleaseAssets
-> Task :app_fenrir:generateFenrirReleaseBuildConfig
-> Task :app_fenrir:compileFenrirReleaseAidl
+> Task :app_fenrir:compileFenrirReleaseAidl FROM-CACHE
+> Task :app_fenrir:generateFenrirReleaseBuildConfig FROM-CACHE
+> Task :camera2:kspReleaseKotlin FROM-CACHE
 > Task :app_fenrir:generateFenrirReleaseResources
-> Task :app_fenrir:processFenrirReleaseGoogleServices
-> Task :app_fenrir:packageFenrirReleaseResources
-> Task :app_fenrir:processFenrirReleaseNavigationResources
-> Task :app_fenrir:javaPreCompileFenrirRelease FROM-CACHE
-> Task :app_fenrir:mapFenrirReleaseSourceSetPaths
-> Task :app_fenrir:compileFenrirReleaseNavigationResources
-> Task :app_fenrir:parseFenrirReleaseLocalResources
-> Task :app_fenrir:generateFenrirReleaseRFile
-> Task :app_fenrir:createFenrirReleaseCompatibleScreenManifests
-> Task :app_fenrir:extractDeepLinksFenrirRelease
-> Task :app_fenrir:extractProguardFiles
-> Task :app_fenrir:mergeFenrirReleaseStartupProfile
-> Task :app_fenrir:generateFenrirReleaseAssets UP-TO-DATE
-> Task :app_fenrir:extractFenrirReleaseVersionControlInfo
-> Task :app_fenrir:writeFenrirReleaseAppMetadata
-> Task :app_fenrir:writeFenrirReleaseSigningConfigVersions
-
-> Task :material:compileReleaseJavaWithJavac
-Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-Note: Some input files use unchecked or unsafe operations.
-Note: Recompile with -Xlint:unchecked for details.
-
-> Task :app_fenrir:mergeFenrirReleaseResources
+> Task :app_fenrir:processFenrirReleaseGoogleServices FROM-CACHE
+> Task :material:compileReleaseJavaWithJavac FROM-CACHE
 > Task :material:mergeReleaseGeneratedProguardFiles
 > Task :material:exportReleaseConsumerProguardFiles
 > Task :material:prepareReleaseArtProfile
 > Task :material:writeReleaseAarMetadata
 > Task :material:extractDeepLinksRelease FROM-CACHE
+> Task :material:processReleaseManifest FROM-CACHE
+> Task :material:mapReleaseSourceSetPaths
+> Task :camera2:compileReleaseKotlin FROM-CACHE
+> Task :camera2:javaPreCompileRelease FROM-CACHE
 > Task :material:bundleLibCompileToJarRelease
-> Task :material:processReleaseManifest
-> Task :app_fenrir:mergeFenrirReleaseArtProfile
-> Task :fenrir_common:compileReleaseKotlin
-> Task :fenrir_common:compileReleaseJavaWithJavac
+> Task :material:compileReleaseLibraryResources FROM-CACHE
+> Task :fenrir_common:compileReleaseKotlin FROM-CACHE
+> Task :image:compileReleaseKotlin FROM-CACHE
+> Task :image:compileReleaseJavaWithJavac NO-SOURCE
+> Task :image:mergeReleaseGeneratedProguardFiles
+> Task :image:exportReleaseConsumerProguardFiles
+> Task :fenrir_common:compileReleaseJavaWithJavac FROM-CACHE
 > Task :fenrir_common:mergeReleaseGeneratedProguardFiles
 > Task :fenrir_common:exportReleaseConsumerProguardFiles
 > Task :fenrir_common:bundleLibCompileToJarRelease
-> Task :app_fenrir:checkFenrirReleaseAarMetadata
-> Task :app_fenrir:processFenrirReleaseMainManifest
-> Task :app_fenrir:processFenrirReleaseManifest
-> Task :app_fenrir:processFenrirReleaseManifestForPackage
-> Task :material:mapReleaseSourceSetPaths
-> Task :material:compileReleaseLibraryResources
-> Task :app_fenrir:processFenrirReleaseResources
+> Task :image:bundleLibCompileToJarRelease
 > Task :fenrir_common:bundleLibRuntimeToJarRelease
-> Task :material:bundleLibRuntimeToJarRelease
-> Task :fenrir_common:processReleaseJavaRes
-> Task :material:processReleaseJavaRes NO-SOURCE
-> Task :material:generateReleaseAssets UP-TO-DATE
-> Task :material:mergeReleaseAssets
-> Task :app_fenrir:mergeFenrirReleaseAssets
-> Task :app_fenrir:compressFenrirReleaseAssets
-> Task :camera2:kspReleaseKotlin
-> Task :preference:compileReleaseKotlin
+> Task :image:bundleLibRuntimeToJarRelease
+> Task :preference:compileReleaseKotlin FROM-CACHE
 > Task :preference:compileReleaseJavaWithJavac NO-SOURCE
 > Task :preference:mergeReleaseGeneratedProguardFiles
 > Task :preference:exportReleaseConsumerProguardFiles
 > Task :preference:bundleLibCompileToJarRelease
 > Task :preference:bundleLibRuntimeToJarRelease
-> Task :preference:processReleaseJavaRes
-> Task :image:compileReleaseKotlin
-> Task :image:compileReleaseJavaWithJavac NO-SOURCE
-> Task :image:mergeReleaseGeneratedProguardFiles
-> Task :image:exportReleaseConsumerProguardFiles
-> Task :image:bundleLibRuntimeToJarRelease
-> Task :image:bundleLibCompileToJarRelease
+> Task :material:bundleLibRuntimeToJarRelease
+> Task :fenrir_common:processReleaseJavaRes
+> Task :material:processReleaseJavaRes NO-SOURCE
 > Task :image:processReleaseJavaRes
-
-> Task :camera2:compileReleaseKotlin
-Problem found: Kotlin compiler warning (id: kotlin:compiler:warning:compiler-warning)
-  Kotlin compiler warning
-    ATTENTION!
-    This build uses unsafe internal compiler arguments:
-
-    -XXLanguage:+PropertyParamAnnotationDefaultTargetMode
-
-    This mode is not recommended for production use,
-    as no stability/compatibility guarantees are given on
-    compiler or generated code. Use it at your own risk!
-
-> Task :camera2:compileReleaseJavaWithJavac
-Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-
+> Task :material:generateReleaseAssets UP-TO-DATE
+> Task :preference:processReleaseJavaRes
+> Task :material:mergeReleaseAssets
+> Task :app_fenrir:packageFenrirReleaseResources
+> Task :camera2:compileReleaseJavaWithJavac FROM-CACHE
 > Task :camera2:mergeReleaseGeneratedProguardFiles
 > Task :camera2:exportReleaseConsumerProguardFiles
-> Task :camera2:processReleaseJavaRes
+> Task :camera2:prepareReleaseArtProfile
+> Task :camera2:writeReleaseAarMetadata
+> Task :camera2:extractDeepLinksRelease FROM-CACHE
+> Task :app_fenrir:processFenrirReleaseNavigationResources
+> Task :camera2:processReleaseManifest FROM-CACHE
+> Task :camera2:mapReleaseSourceSetPaths
+> Task :app_fenrir:javaPreCompileFenrirRelease FROM-CACHE
+> Task :camera2:compileReleaseLibraryResources FROM-CACHE
+> Task :app_fenrir:mergeFenrirReleaseArtProfile
 > Task :camera2:bundleLibCompileToJarRelease
 > Task :camera2:bundleLibRuntimeToJarRelease
+> Task :camera2:processReleaseJavaRes
+> Task :camera2:generateReleaseAssets UP-TO-DATE
+> Task :camera2:mergeReleaseAssets
+> Task :app_fenrir:mapFenrirReleaseSourceSetPaths
+> Task :app_fenrir:compileFenrirReleaseNavigationResources FROM-CACHE
+> Task :app_fenrir:checkFenrirReleaseAarMetadata
+> Task :app_fenrir:parseFenrirReleaseLocalResources
+> Task :app_fenrir:createFenrirReleaseCompatibleScreenManifests
+> Task :app_fenrir:extractDeepLinksFenrirRelease FROM-CACHE
+> Task :app_fenrir:processFenrirReleaseMainManifest FROM-CACHE
+> Task :app_fenrir:processFenrirReleaseManifest FROM-CACHE
+> Task :app_fenrir:processFenrirReleaseManifestForPackage FROM-CACHE
+> Task :app_fenrir:extractProguardFiles
+> Task :app_fenrir:mergeFenrirReleaseStartupProfile
+> Task :app_fenrir:generateFenrirReleaseAssets UP-TO-DATE
+> Task :app_fenrir:mergeFenrirReleaseAssets
+> Task :app_fenrir:compressFenrirReleaseAssets FROM-CACHE
+> Task :app_fenrir:generateFenrirReleaseRFile
+> Task :app_fenrir:extractFenrirReleaseVersionControlInfo
+> Task :app_fenrir:mergeFenrirReleaseResources
+> Task :app_fenrir:writeFenrirReleaseAppMetadata
+> Task :app_fenrir:writeFenrirReleaseSigningConfigVersions
+> Task :app_fenrir:processFenrirReleaseResources
 > Task :app_fenrir:compileFenrirReleaseKotlin
-> Task :app_fenrir:compileFenrirReleaseJavaWithJavac
-> Task :app_fenrir:mergeFenrirReleaseGeneratedProguardFiles
-> Task :app_fenrir:processFenrirReleaseJavaRes
-> Task :app_fenrir:expandFenrirReleaseArtProfileWildcards
-> Task :app_fenrir:mergeFenrirReleaseJavaResource
-> Task :app_fenrir:minifyFenrirReleaseWithR8
-> Task :app_fenrir:compileFenrirReleaseArtProfile
-> Task :app_fenrir:convertShrunkResourcesToBinaryFenrirRelease
-> Task :app_fenrir:optimizeFenrirReleaseResources
-> Task :app_fenrir:packageFenrirRelease
-> Task :app_fenrir:createFenrirReleaseApkListingFileRedirect
-> Task :app_fenrir:assembleFenrirRelease
+Problem found: Kotlin compiler error (id: kotlin:compiler:error:compiler-error)
+  Kotlin compiler error
+    Unresolved reference 'service'.
+    Location: /home/runner/work/Fenrir-for-VK/Fenrir-for-VK/app_fenrir/src/main/kotlin/dev/ragnarok/fenrir/media/music/MusicPlaybackService.kt line 750
+Problem found: Kotlin compiler error (id: kotlin:compiler:error:compiler-error)
+  Kotlin compiler error
+    Unresolved reference 'service'.
+    Location: /home/runner/work/Fenrir-for-VK/Fenrir-for-VK/app_fenrir/src/main/kotlin/dev/ragnarok/fenrir/media/music/MusicPlaybackService.kt line 768
+
+> Task :app_fenrir:compileFenrirReleaseKotlin FAILED
 
 [Incubating] Problems report is available at: file:///home/runner/work/Fenrir-for-VK/Fenrir-for-VK/build/reports/problems/problems-report.html
 
-BUILD SUCCESSFUL in 4m 39s
-220 actionable tasks: 206 executed, 14 from cache
+FAILURE: Build failed with an exception.
 
-==================== Collect release APK ====================
-app_fenrir/build/outputs/apk/fenrir/release/app_fenrir-fenrir-release-unsigned.apk
-R8 mapping.txt saved to ci-out
+* What went wrong:
+Execution failed for task ':app_fenrir:compileFenrirReleaseKotlin' (registered by plugin 'com.android.internal.application').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Compilation error. See log for more details
 
-==================== Sign release APK (zipalign + apksigner) ====================
+* Try:
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
 
-==================== APK diagnostics (sdk + signature) ====================
-package: name='dev.ragnarok.fenrir' versionCode='1000' versionName='121' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
-minSdkVersion:'26'
-targetSdkVersion:'36'
-uses-permission: name='android.permission.BLUETOOTH' maxSdkVersion='30'
-uses-permission: name='android.permission.WRITE_EXTERNAL_STORAGE' maxSdkVersion='29'
-  uses-implied-feature: name='android.hardware.bluetooth' reason='requested android.permission.BLUETOOTH permission, and targetSdkVersion > 4'
-native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'
-Verified using v1 scheme (JAR signing): false
-Verified using v2 scheme (APK Signature Scheme v2): true
-Verified using v3 scheme (APK Signature Scheme v3): true
-Verified using v3.1 scheme (APK Signature Scheme v3.1): false
-Verified using v3.2 scheme (APK Signature Scheme v3.2): false
-Verified using v4 scheme (APK Signature Scheme v4): false
-Number of signers: 1
-Signed release APK published to 'ci-debug': Fenrir-release-signed.apk
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app_fenrir:compileFenrirReleaseKotlin' (registered by plugin 'com.android.internal.application').
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:121)
+	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:41)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.DefaultNodeExecutor.executeLocalTaskNode(DefaultNodeExecutor.java:55)
+	at org.gradle.execution.plan.DefaultNodeExecutor.execute(DefaultNodeExecutor.java:34)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:355)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:343)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+	at org.gradle.workers.internal.DefaultWorkerExecutor$WorkItemExecution.waitForCompletion(DefaultWorkerExecutor.java:278)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.lambda$waitForItemsAndGatherFailures$2(DefaultAsyncWorkTracker.java:132)
+	at org.gradle.internal.Factories$1.create(Factories.java:30)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withoutLocksBlocking$3(DefaultWorkerLeaseService.java:410)
+	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLocksBlocking(DefaultWorkerLeaseService.java:405)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.blocking(DefaultWorkerLeaseService.java:255)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.blocking(DefaultWorkerLeaseService.java:237)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.lambda$waitForItemsAndGatherFailures$3(DefaultAsyncWorkTracker.java:128)
+	at org.gradle.internal.Factories$1.create(Factories.java:30)
+	at org.gradle.internal.resources.AbstractResourceLockRegistry.whileDisallowingLockChanges(AbstractResourceLockRegistry.java:50)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.whileDisallowingProjectLockChanges(DefaultWorkerLeaseService.java:260)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:127)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:93)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForAll(DefaultAsyncWorkTracker.java:79)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForCompletion(DefaultAsyncWorkTracker.java:67)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:267)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:48)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:244)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:227)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:210)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:176)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:167)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:47)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:137)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:134)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:134)
+	at org.gradle.internal.execution.steps.ExecuteStep$Mutable.execute(ExecuteStep.java:80)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:51)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:29)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:67)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.executeMutable(RemovePreviousOutputsStep.java:39)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:42)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:24)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.executeMutable(ResolveInputChangesStep.java:28)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeAndStoreInCache(BuildCacheStep.java:145)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$4(BuildCacheStep.java:104)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$executeWithCache$5(BuildCacheStep.java:104)
+	at org.gradle.internal.Try$Success.map(Try.java:170)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithCache(BuildCacheStep.java:88)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$0(BuildCacheStep.java:75)
+	at org.gradle.internal.Either$Left.fold(Either.java:116)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:74)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:49)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.executeMutable(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.executeMutable(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveMutableCachingStateStep.executeDelegate(ResolveMutableCachingStateStep.java:70)
+	at org.gradle.internal.execution.steps.ResolveMutableCachingStateStep.executeDelegate(ResolveMutableCachingStateStep.java:32)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:69)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:37)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:63)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.executeMutable(ResolveChangesStep.java:34)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.ValidateStep$Mutable.executeDelegate(ValidateStep.java:79)
+	at org.gradle.internal.execution.steps.ValidateStep$Mutable.executeDelegate(ValidateStep.java:65)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:105)
+	at org.gradle.internal.execution.steps.ValidateStep$Mutable.execute(ValidateStep.java:65)
+	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.executeMutable(CaptureMutableStateBeforeExecutionStep.java:86)
+	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:65)
+	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:45)
+	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeWithNonEmptySources(SkipEmptyMutableWorkStep.java:210)
+	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:90)
+	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:53)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.executeMutable(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.executeMutable(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:77)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.executeMutable(HandleStaleOutputsStep.java:43)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$executeMutable$0(AssignMutableWorkspaceStep.java:34)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:305)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.executeMutable(AssignMutableWorkspaceStep.java:30)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.executeMutable(AssignMutableWorkspaceStep.java:21)
+	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:56)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:38)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
+	... 30 more
+Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilation error. See log for more details
+	at org.jetbrains.kotlin.gradle.tasks.TasksUtilsKt.throwExceptionIfCompilationFailed(tasksUtils.kt:21)
+	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.execute(BuildToolsApiCompilationWork.kt:320)
+	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:68)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:64)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:61)
+	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:102)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:61)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
+	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
+	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:58)
+	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$0(DefaultWorkerExecutor.java:174)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:191)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$500(DefaultConditionalExecutionQueue.java:112)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:168)
+	at org.gradle.internal.Factories$1.create(Factories.java:30)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$runAndReleaseLocks$0(DefaultWorkerLeaseService.java:300)
+	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAndReleaseLocks(DefaultWorkerLeaseService.java:298)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:294)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:286)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:130)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:135)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:163)
+	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:125)
+	... 2 more
 
-==================== CI end status=0 Mon Dec  7 20:25:26 UTC 2026 ====================
+
+BUILD FAILED in 1m 40s
+209 actionable tasks: 109 executed, 100 from cache
+
+==================== CI end status=1 Mon Dec  7 21:28:04 UTC 2026 ====================
